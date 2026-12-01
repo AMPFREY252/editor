@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Image Editor — Stratenet Docs</title>
+<meta name="description" content="Crop, filter and add text to images — by Stratenetcomputing and Digital Media.">
+<meta name="theme-color" content="#0A1128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body class="editor-page" data-editor="image">
+
+<div class="editor-topbar">
+  <div class="container d-flex align-items-center gap-2 flex-nowrap">
+    <a class="btn btn-soft btn-lift flex-shrink-0" href="index.html" id="backBtn"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Back</span></a>
+    <div class="flex-grow-1 minw0">
+      <input type="text" id="titleInput" class="title-input" placeholder="Untitled image…" maxlength="80" value="Untitled Image">
+    </div>
+    <span class="autosave-badge d-none d-sm-inline-flex" id="saveBadge"><i class="bi bi-cloud-check"></i> Auto-saved</span>
+    <button class="btn btn-wa btn-lift flex-shrink-0" id="shareWaBtn"><i class="bi bi-whatsapp"></i><span class="d-none d-md-inline ms-1">Share via WhatsApp</span></button>
+    <button class="btn btn-gradient btn-lift flex-shrink-0" id="imgSaveBtn"><i class="bi bi-download"></i><span class="d-none d-md-inline ms-1">Download</span></button>
+  </div>
+</div>
+<main class="editor-wrap">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="img-stage position-relative" id="imgStage">
+          <canvas id="imgCanvas" width="10" height="10"></canvas>
+          <div class="img-crop-box" id="cropBox"></div>
+          <div class="position-absolute top-50 start-50 translate-middle text-center d-none" id="imgEmpty">
+            <div class="empty-state border-0 bg-transparent" style="min-width:260px">
+              <i class="bi bi-image"></i>
+              <h5>No image yet</h5>
+              <p>Open a photo or capture with your camera.</p>
+              <button class="btn btn-gradient btn-sm" id="imgOpenBtn2"><i class="bi bi-folder2-open"></i> Open image</button>
+              <button class="btn btn-wa btn-sm" data-wa="Hi Stratenet, I need help with the Image Editor"><i class="bi bi-whatsapp"></i> Stuck? Message Stratenet</button>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap mt-3">
+          <button class="btn btn-sm btn-soft" id="imgOpenBtn"><i class="bi bi-folder2-open"></i> Open</button>
+          <button class="btn btn-sm btn-soft" id="imgCameraBtn"><i class="bi bi-camera"></i> Camera</button>
+          <span class="t-sep"></span>
+          <button class="btn btn-sm btn-soft" id="cropBtn"><i class="bi bi-crop"></i> Crop</button>
+          <button class="btn btn-sm btn-soft" id="rotLBtn"><i class="bi bi-arrow-counterclockwise"></i></button>
+          <button class="btn btn-sm btn-soft" id="rotRBtn"><i class="bi bi-arrow-clockwise"></i></button>
+          <button class="btn btn-sm btn-soft" id="flipHBtn"><i class="bi bi-arrows-collapse"></i> Flip H</button>
+          <button class="btn btn-sm btn-soft" id="textBtn"><i class="bi bi-fonts"></i> Add text</button>
+          <button class="btn btn-sm btn-outline-danger ms-auto" id="resetBtn"><i class="bi bi-arrow-repeat"></i> Reset</button>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="doc-canvas p-3">
+          <h6 class="fw-bold small text-uppercase text-muted mb-3">Filters</h6>
+          <div class="range-row"><label>Brightness</label><input type="range" id="fBright" min="30" max="180" value="100"><output id="oBright">100%</output></div>
+          <div class="range-row"><label>Contrast</label><input type="range" id="fContrast" min="30" max="180" value="100"><output id="oContrast">100%</output></div>
+          <div class="range-row"><label>Saturation</label><input type="range" id="fSat" min="0" max="200" value="100"><output id="oSat">100%</output></div>
+          <div class="range-row"><label>Blur</label><input type="range" id="fBlur" min="0" max="10" value="0"><output id="oBlur">0px</output></div>
+          <div class="d-flex gap-2 mb-3">
+            <button class="btn btn-sm btn-soft" id="fGray">Grayscale</button>
+            <button class="btn btn-sm btn-soft" id="fSepia">Sepia</button>
+            <button class="btn btn-sm btn-soft" id="fNone">None</button>
+          </div>
+          <h6 class="fw-bold small text-uppercase text-muted mb-2">Text overlay</h6>
+          <input type="text" id="txtValue" class="form-control form-control-sm mb-2" placeholder="Text to add (click canvas to place)">
+          <div class="row g-2">
+            <div class="col-6"><input type="color" id="txtColor" class="form-control form-control-color form-control-sm w-100" value="#0A1128" title="Text colour"></div>
+            <div class="col-6"><input type="number" id="txtSize" class="form-control form-control-sm" value="42" min="12" max="200" title="Font size"></div>
+          </div>
+          <p class="text-muted small mt-3 mb-0">Everything runs locally in your browser. Nothing is uploaded.</p>
+        </div>
+      </div>
+    </div>
+    <div class="editor-statusbar">
+      <span><i class="bi bi-shield-check" style="color:var(--sn-green)"></i> Saved on this device</span>
+      <a href="#" data-wa="Hi Stratenet, I need help with the Image Editor on Stratenet Docs" class="text-decoration-none" style="color:var(--sn-green-dark)"><i class="bi bi-whatsapp"></i> Stuck? Message Stratenet on WhatsApp</a>
+    </div>
+  </div>
+</main>
+<footer class="sn-footer" style="margin-top:40px">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <a class="sn-logo light" href="index.html">
+        <span class="logo-tile">S</span>
+        <span class="logo-text">Stratenet Docs<small>We Build, We Design, We Deliver</small></span>
+      </a>
+      <div>
+        <a class="f-contact-btn wa" data-wa="Hi Stratenet, I need help with the Image Editor" href="#"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a class="f-contact-btn" href="tel:0773252005"><i class="bi bi-telephone"></i> 0773252005</a>
+      </div>
+    </div>
+    <div class="f-bottom">© 2026 <strong>Stratenetcomputing and Digital Media</strong> | Tel: <strong>0773252005</strong> | WhatsApp: <strong>0773252005</strong></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/import.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/paywall.js"></script>
+<script>
+/* Image editor logic — registers with SN.editor */
+(function () {
+  'use strict';
+  function imgRunner(doc, state, kit) {
+    var cv = document.getElementById('imgCanvas');
+    var ctx = cv.getContext('2d');
+    var stage = document.getElementById('imgStage');
+    var baseImg = null;          /* pristine Image object */
+    var working = null;          /* dataURL after destructive ops */
+    var history = [];
+    var cropMode = false, cropStart = null, cropRect = null;
+    var box = document.getElementById('cropBox');
+    var empty = document.getElementById('imgEmpty');
+
+    var filters = { bright: 100, contrast: 100, sat: 100, blur: 0, extra: '' };
+    function filterCss() {
+      return 'brightness(' + filters.bright + '%) contrast(' + filters.contrast + '%) saturate(' + filters.sat + '%) blur(' + filters.blur + 'px)' + (filters.extra ? ' ' + filters.extra : '');
+    }
+    function hasImage() { return !!(baseImg || working); }
+    function render() {
+      empty.classList.toggle('d-none', hasImage());
+      var img = new Image();
+      var src = working || (baseImg && baseImg.src);
+      if (!src) { ctx.clearRect(0, 0, cv.width, cv.height); return; }
+      img.onload = function () {
+        var maxW = Math.min(stage.clientWidth - 10, 900);
+        var scale = img.width > maxW ? maxW / img.width : 1;
+        cv.width = Math.round(img.width * scale);
+        cv.height = Math.round(img.height * scale);
+        ctx.filter = filterCss();
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        ctx.filter = 'none';
+      };
+      img.src = src;
+    }
+    function pushHistory() {
+      if (working) { history.push(working); if (history.length > 12) history.shift(); }
+    }
+    function loadImage(src) {
+      baseImg = new Image();
+      baseImg.onload = function () { working = null; filters = { bright: 100, contrast: 100, sat: 100, blur: 0, extra: '' }; syncSliders(); render(); };
+      baseImg.src = src;
+    }
+    function syncSliders() {
+      [['fBright', 'oBright', 'bright', '%'], ['fContrast', 'oContrast', 'contrast', '%'], ['fSat', 'oSat', 'sat', '%'], ['fBlur', 'oBlur', 'blur', 'px']].forEach(function (t) {
+        document.getElementById(t[0]).value = filters[t[2]];
+        document.getElementById(t[1]).textContent = filters[t[2]] + t[3];
+      });
+    }
+
+    /* Open / camera */
+    function openImage() {
+      SN.import.pickFiles('image/*', false).then(function (files) {
+        if (!files.length) return;
+        var r = new FileReader();
+        r.onload = function () { loadImage(r.result); kit.scheduleSave(getter); };
+        r.readAsDataURL(files[0]);
+      });
+    }
+    document.getElementById('imgOpenBtn').addEventListener('click', openImage);
+    document.getElementById('imgOpenBtn2').addEventListener('click', openImage);
+    document.getElementById('imgCameraBtn').addEventListener('click', function () {
+      SN.import.pickFiles('image/*', false, 'environment').then(function (files) {
+        if (!files.length) return;
+        var r = new FileReader();
+        r.onload = function () { loadImage(r.result); kit.scheduleSave(getter); };
+        r.readAsDataURL(files[0]);
+      });
+    });
+
+    /* Filters */
+    [['fBright', 'oBright', 'bright', '%'], ['fContrast', 'oContrast', 'contrast', '%'], ['fSat', 'oSat', 'sat', '%'], ['fBlur', 'oBlur', 'blur', 'px']].forEach(function (t) {
+      document.getElementById(t[0]).addEventListener('input', function (e) {
+        filters[t[2]] = +e.target.value;
+        document.getElementById(t[1]).textContent = filters[t[2]] + t[3];
+        render(); kit.scheduleSave(getter);
+      });
+    });
+    document.getElementById('fGray').addEventListener('click', function () { filters.extra = 'grayscale(1)'; render(); kit.scheduleSave(getter); });
+    document.getElementById('fSepia').addEventListener('click', function () { filters.extra = 'sepia(.7)'; render(); kit.scheduleSave(getter); });
+    document.getElementById('fNone').addEventListener('click', function () { filters.extra = ''; syncSliders(); render(); kit.scheduleSave(getter); });
+
+    /* Destructive ops applied to `working` */
+    function applyTransform(fn) {
+      if (!hasImage()) { SN.toast('Open an image first'); return; }
+      pushHistory();
+      var img = new Image();
+      img.onload = function () {
+        working = fn(img);
+        render(); kit.scheduleSave(getter);
+      };
+      img.src = working || baseImg.src;
+    }
+    document.getElementById('rotRBtn').addEventListener('click', function () {
+      applyTransform(function (img) {
+        var oc = document.createElement('canvas');
+        oc.width = img.height; oc.height = img.width;
+        var c2 = oc.getContext('2d');
+        c2.translate(oc.width / 2, oc.height / 2);
+        c2.rotate(Math.PI / 2);
+        c2.drawImage(img, -img.width / 2, -img.height / 2);
+        return oc.toDataURL('image/png');
+      });
+    });
+    document.getElementById('rotLBtn').addEventListener('click', function () {
+      applyTransform(function (img) {
+        var oc = document.createElement('canvas');
+        oc.width = img.height; oc.height = img.width;
+        var c2 = oc.getContext('2d');
+        c2.translate(oc.width / 2, oc.height / 2);
+        c2.rotate(-Math.PI / 2);
+        c2.drawImage(img, -img.width / 2, -img.height / 2);
+        return oc.toDataURL('image/png');
+      });
+    });
+    document.getElementById('flipHBtn').addEventListener('click', function () {
+      applyTransform(function (img) {
+        var oc = document.createElement('canvas');
+        oc.width = img.width; oc.height = img.height;
+        var c2 = oc.getContext('2d');
+        c2.translate(oc.width, 0); c2.scale(-1, 1);
+        c2.drawImage(img, 0, 0);
+        return oc.toDataURL('image/png');
+      });
+    });
+
+    /* Crop */
+    var cropMode = false, cropStart = null, cropRect = null;
+    document.getElementById('cropBtn').addEventListener('click', function () {
+      if (!hasImage()) { SN.toast('Open an image first'); return; }
+      if (cropMode && cropRect && cropRect.w > 8) { applyCrop(); return; }
+      cropMode = !cropMode;
+      document.getElementById('cropBtn').classList.toggle('active', cropMode);
+      if (!cropMode) box.style.display = 'none';
+      else SN.toast('Drag on the image to select the crop area, then press Crop again');
+    });
+    stage.addEventListener('pointerdown', function (e) {
+      if (!cropMode) return;
+      if (e.target !== cv && e.target !== stage) return;
+      var r = stage.getBoundingClientRect();
+      cropStart = { x: e.clientX - r.left + stage.scrollLeft, y: e.clientY - r.top + stage.scrollTop };
+      cropRect = { x: cropStart.x, y: cropStart.y, w: 0, h: 0 };
+      box.style.display = 'block';
+      box.style.left = cropRect.x + 'px'; box.style.top = cropRect.y + 'px';
+      box.style.width = '0px'; box.style.height = '0px';
+      stage.setPointerCapture(e.pointerId);
+      function mv(ev) {
+        var r2 = stage.getBoundingClientRect();
+        var x = ev.clientX - r2.left + stage.scrollLeft, y = ev.clientY - r2.top + stage.scrollTop;
+        cropRect = { x: Math.min(cropStart.x, x), y: Math.min(cropStart.y, y), w: Math.abs(x - cropStart.x), h: Math.abs(y - cropStart.y) };
+        box.style.left = cropRect.x + 'px'; box.style.top = cropRect.y + 'px';
+        box.style.width = cropRect.w + 'px'; box.style.height = cropRect.h + 'px';
+      }
+      function up() {
+        stage.removeEventListener('pointermove', mv);
+        stage.removeEventListener('pointerup', up);
+      }
+      stage.addEventListener('pointermove', mv);
+      stage.addEventListener('pointerup', up);
+    });
+    function applyCrop() {
+      if (!cropRect || cropRect.w < 8) { SN.toast('Drag a crop area first'); return; }
+      pushHistory();
+      var img = new Image();
+      img.onload = function () {
+        var scale = cv.width / img.width;
+        var oc = document.createElement('canvas');
+        oc.width = Math.max(1, Math.round(cropRect.w / scale));
+        oc.height = Math.max(1, Math.round(cropRect.h / scale));
+        var c2 = oc.getContext('2d');
+        var cr = cv.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+        var offX = cr.left - sr.left, offY = cr.top - sr.top;
+        c2.drawImage(img, (cropRect.x - offX) / scale, (cropRect.y - offY) / scale, oc.width, oc.height, 0, 0, oc.width, oc.height);
+        working = oc.toDataURL('image/png');
+        box.style.display = 'none'; cropMode = false; cropRect = null;
+        document.getElementById('cropBtn').classList.remove('active');
+        render(); kit.scheduleSave(getter);
+      };
+      img.src = working || baseImg.src;
+    }
+
+    /* Text overlay */
+    var textMode = false;
+    document.getElementById('textBtn').addEventListener('click', function () {
+      var v = document.getElementById('txtValue').value.trim();
+      if (!v) { SN.toast('Type your text in the box first'); return; }
+      textMode = true;
+      SN.toast('Now click on the image where the text should go');
+    });
+    cv.addEventListener('click', function (e) {
+      if (!textMode) return;
+      var v = document.getElementById('txtValue').value.trim();
+      if (!v) return;
+      pushHistory();
+      var r = cv.getBoundingClientRect();
+      var x = (e.clientX - r.left) * (cv.width / r.width);
+      var y = (e.clientY - r.top) * (cv.height / r.height);
+      ctx.font = '700 ' + (document.getElementById('txtSize').value || '42') + 'px Outfit, Arial';
+      ctx.fillStyle = document.getElementById('txtColor').value;
+      ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 6;
+      ctx.fillText(v, x, y);
+      ctx.shadowBlur = 0;
+      working = cv.toDataURL('image/png');
+      textMode = false;
+      kit.scheduleSave(getter);
+    });
+
+    /* Reset / undo */
+    document.getElementById('resetBtn').addEventListener('click', function () {
+      if (history.length) {
+        working = history.pop();
+        filters = { bright: 100, contrast: 100, sat: 100, blur: 0, extra: '' };
+        syncSliders(); render(); kit.scheduleSave(getter);
+        SN.toast('Undone');
+      } else if (baseImg) {
+        working = null;
+        filters = { bright: 100, contrast: 100, sat: 100, blur: 0, extra: '' };
+        syncSliders(); render(); kit.scheduleSave(getter);
+      }
+    });
+
+    /* Download */
+    document.getElementById('imgSaveBtn').addEventListener('click', function () {
+      if (!hasImage()) { SN.toast('Nothing to download yet'); return; }
+      kit.saveNow(getter).then(function () {
+        kit.download(cv.toDataURL('image/png'), (state.doc && state.doc.title || 'image') + '.png');
+      });
+    });
+
+    function getter() {
+      return {
+        fileId: (doc && doc.content && doc.content.fileId) || '',
+        name: (doc && doc.content && doc.content.name) || '',
+        dataUrl: working || (baseImg && baseImg.src) || '',
+        edits: { filters: filters }
+      };
+    }
+
+    /* Load existing image if any */
+    if (doc && doc.content && doc.content.dataUrl) loadImage(doc.content.dataUrl);
+    else if (doc && doc.content && doc.content.fileId) {
+      SN.store.getFile(doc.content.fileId).then(function (rec) {
+        if (rec && rec.blob) loadImage(URL.createObjectURL(rec.blob));
+      });
+    }
+    render(); syncSliders();
+    return getter;
+  }
+  /* Register immediately — editor.js boots later on DOMContentLoaded */
+  if (window.SN && SN.editor) SN.editor.registerExtras({ image: imgRunner });
+})();
+</script>
+</body>
+</html>
+<!--END-IMG-->

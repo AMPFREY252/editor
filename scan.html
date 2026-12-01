@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Document Scanner — Stratenet Docs</title>
+<meta name="description" content="Scan documents with your camera — capture, rotate, enhance, add pages and save as PDF. By Stratenetcomputing and Digital Media.">
+<meta name="theme-color" content="#0A1128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='30' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+<style>
+  .scan-stage{ background:#0f172a; border-radius:16px; overflow:hidden; position:relative; aspect-ratio:4/3; max-width:720px; margin:0 auto; }
+  .scan-stage video{ width:100%; height:100%; object-fit:cover; display:block; }
+  .scan-stage .cam-off{ position:absolute; inset:0; display:grid; place-items:center; text-align:center; color:#cbd5e1; padding:20px; }
+  .scan-current{ max-width:720px; margin:14px auto 0; text-align:center; }
+  .scan-current canvas{ max-width:100%; border-radius:14px; box-shadow:0 10px 30px -18px rgba(10,17,40,.35); background:#fff; }
+  .scan-thumb{ position:relative; border-radius:12px; overflow:hidden; cursor:pointer; border:3px solid transparent; background:#fff; }
+  .scan-thumb img{ width:100%; aspect-ratio:3/4; object-fit:cover; display:block; }
+  .scan-thumb.sel{ border-color:var(--sn-blue); }
+  .scan-thumb .no{ position:absolute; top:6px; left:6px; background:rgba(10,17,40,.78); color:#fff; font-size:.72rem; font-weight:700; border-radius:7px; padding:.05rem .45rem; }
+  .scan-thumb .del{ position:absolute; top:4px; right:4px; background:rgba(239,68,68,.92); color:#fff; border:none; border-radius:8px; width:26px; height:26px; display:grid; place-items:center; }
+  .scan-tools .btn{ --bs-btn-padding-y:.42rem; }
+  .scan-disabled{ position:absolute; inset:0; background:rgba(10,17,40,.88); color:#fff; display:grid; place-items:center; text-align:center; z-index:5; padding:24px; }
+</style>
+</head>
+<body class="editor-page" data-editor="scan">
+
+<!-- ============ TOP BAR ============ -->
+<div class="editor-topbar">
+  <div class="container d-flex align-items-center gap-2 flex-nowrap">
+    <a class="btn btn-soft btn-lift flex-shrink-0" href="index.html" aria-label="Back to dashboard"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Back</span></a>
+    <div class="flex-grow-1 minw0">
+      <input type="text" id="scanTitle" class="title-input" placeholder="Scanned document…" maxlength="80" value="Scanned Document">
+    </div>
+    <button class="btn btn-soft btn-lift flex-shrink-0 d-none d-md-inline-flex" id="scanStartBtn" title="Start / stop the camera"><i class="bi bi-camera-video"></i><span class="ms-1">Camera</span></button>
+    <button class="btn btn-gradient btn-lift flex-shrink-0" id="scanSavePdfBtn" title="Save all pages as one PDF"><i class="bi bi-file-earmark-pdf"></i><span class="d-none d-md-inline ms-1">Save as PDF</span></button>
+  </div>
+</div>
+
+<!-- ============ WORKSPACE ============ -->
+<main class="editor-wrap">
+  <div class="container" style="max-width:900px">
+
+    <div class="scan-stage" id="scanStage">
+      <video id="scanVideo" playsinline muted></video>
+      <div class="cam-off" id="scanCamOff">
+        <div>
+          <i class="bi bi-camera-video-off" style="font-size:2.6rem"></i>
+          <h5 class="mt-2 text-white">Camera is off</h5>
+          <p class="mb-3">Start the camera to capture pages — or upload pictures from your gallery.</p>
+          <button class="btn btn-gradient btn-lift" id="scanStartBtn2"><i class="bi bi-camera-video-fill me-1"></i> Start Camera</button>
+          <button class="btn btn-soft btn-lift ms-2" id="scanUploadBtn2"><i class="bi bi-images me-1"></i> Upload from Gallery</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tools -->
+    <div class="scan-tools d-flex flex-wrap justify-content-center gap-2 mt-3">
+      <button class="btn btn-gradient" id="scanCaptureBtn"><i class="bi bi-camera-fill me-1"></i> Capture</button>
+      <button class="btn btn-soft" id="scanRotateBtn"><i class="bi bi-arrow-clockwise me-1"></i> Rotate</button>
+      <button class="btn btn-soft" id="scanEnhanceBtn"><i class="bi bi-magic me-1"></i> Enhance</button>
+      <button class="btn btn-gold" id="scanAddBtn"><i class="bi bi-plus-lg me-1"></i> Add Page</button>
+      <button class="btn btn-soft" id="scanUploadBtn"><i class="bi bi-images me-1"></i> Upload from Gallery</button>
+      <input type="file" id="scanFile" accept="image/*" multiple hidden>
+    </div>
+    <p class="text-center text-muted small mt-2 mb-0">
+      <i class="bi bi-info-circle"></i> Capture → rotate / enhance → <b>Add Page</b> for every sheet → <b>Save as PDF</b>.
+    </p>
+
+    <!-- Current page -->
+    <div class="scan-current d-none" id="scanCurrentWrap">
+      <canvas id="scanCurrent"></canvas>
+      <div class="d-flex gap-2 justify-content-center mt-2 flex-wrap">
+        <button class="btn btn-sm btn-soft" id="scanRotateCurrent"><i class="bi bi-arrow-clockwise"></i> Rotate</button>
+        <button class="btn btn-sm btn-soft" id="scanEnhanceCurrent"><i class="bi bi-magic"></i> Enhance</button>
+        <button class="btn btn-sm btn-gold" id="scanAddCurrent"><i class="bi bi-plus-lg"></i> Add Page</button>
+        <button class="btn btn-sm btn-outline-danger" id="scanDiscard"><i class="bi bi-trash3"></i> Discard</button>
+      </div>
+    </div>
+
+    <!-- Pages -->
+    <div class="mt-4" id="scanPagesWrap">
+      <h6 class="fw-bold mb-2"><i class="bi bi-collection me-1" style="color:var(--sn-blue)"></i> Pages <span class="badge badge-free align-middle" id="scanPageCount">0</span></h6>
+      <div class="row g-2 g-md-3 row-cols-3 row-cols-md-5" id="scanPages"></div>
+      <div class="form-check mt-3">
+        <input class="form-check-input" type="checkbox" id="scanSaveLib" checked>
+        <label class="form-check-label small" for="scanSaveLib">Also save the PDF to <b>My Documents</b> on the dashboard</label>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="sn-footer" style="margin-top:40px">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <a class="sn-logo light" href="index.html">
+        <span class="logo-tile">S</span>
+        <span class="logo-text">Stratenet Docs<small>We Build, We Design, We Deliver</small></span>
+      </a>
+      <div>
+        <a class="f-contact-btn wa" data-wa="Hi Stratenet, I need help with the Document Scanner" href="#"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a class="f-contact-btn" href="tel:0773252005"><i class="bi bi-telephone"></i> 0773252005</a>
+      </div>
+    </div>
+    <div class="f-bottom">
+      © 2026 <strong>Stratenetcomputing and Digital Media</strong> | Tel: <strong>0773252005</strong> | WhatsApp: <strong>0773252005</strong>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ SCRIPTS ============ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/paywall.js"></script>
+<script>
+/* =========================================================
+   STRATENET SCANNER — camera capture, rotate, enhance,
+   add pages, upload from gallery, Save as PDF (the Save
+   button is paywalled automatically by paywall.js).
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var stream = null;
+  var pages = [];            /* array of dataURLs */
+  var current = null;        /* dataURL of the page being prepared */
+  var selected = -1;         /* index into pages */
+
+  function $(id) { return document.getElementById(id); }
+  function toast(msg, kind) { SN.toast(msg, kind); }
+
+  /* ---------------- camera ---------------- */
+  function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('Camera not supported here — use Upload from Gallery', 'danger');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } })
+      .then(function (s) {
+        stream = s;
+        $('scanVideo').srcObject = s;
+        $('scanCamOff').classList.add('d-none');
+        $('scanStartBtn').innerHTML = '<i class="bi bi-camera-video-off"></i><span class="ms-1">Stop</span>';
+        toast('Camera started — Capture a page');
+      })
+      .catch(function () {
+        toast('Could not access the camera — check permissions, or use Upload from Gallery', 'danger');
+      });
+  }
+  function stopCamera(silent) {
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    $('scanStartBtn').innerHTML = '<i class="bi bi-camera-video"></i><span class="ms-1">Camera</span>';
+    $('scanCamOff').classList.remove('d-none');
+    if (!silent) toast('Camera stopped');
+  }
+  function toggleCamera() { if (stream) stopCamera(); else startCamera(); }
+
+  /* ---------------- image helpers ---------------- */
+  function loadImage(src) {
+    return new Promise(function (res, rej) {
+      var img = new Image();
+      img.onload = function () { res(img); };
+      img.onerror = rej;
+      img.src = src;
+    });
+  }
+  function drawTo(img, rot, enhance) {
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var cv = document.createElement('canvas');
+    if (rot === 90 || rot === 270) { cv.width = h; cv.height = w; } else { cv.width = w; cv.height = h; }
+    var ctx = cv.getContext('2d');
+    ctx.save();
+    if (rot) {
+      ctx.translate(cv.width / 2, cv.height / 2);
+      ctx.rotate(rot * Math.PI / 180);
+      ctx.translate(-w / 2, -h / 2);
+    }
+    if (enhance) ctx.filter = 'contrast(1.32) brightness(1.1) saturate(1.05)';
+    ctx.drawImage(img, 0, 0, w, h);
+    ctx.restore();
+    return cv.toDataURL('image/jpeg', 0.92);
+  }
+  function transform(dataUrl, rot, enhance) {
+    return loadImage(dataUrl).then(function (img) { return drawTo(img, rot || 0, !!enhance); });
+  }
+
+  /* ---------------- current page preview ---------------- */
+  function showCurrent() {
+    if (!current) { $('scanCurrentWrap').classList.add('d-none'); return; }
+    $('scanCurrentWrap').classList.remove('d-none');
+    loadImage(current).then(function (img) {
+      var cv = $('scanCurrent');
+      cv.width = Math.min(img.naturalWidth, 1000);
+      cv.height = Math.round(cv.width * img.naturalHeight / img.naturalWidth);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    });
+  }
+
+  function capture() {
+    if (!stream) { toast('Start the camera first', 'danger'); return; }
+    var v = $('scanVideo');
+    var cv = document.createElement('canvas');
+    cv.width = v.videoWidth || 1280; cv.height = v.videoHeight || 960;
+    cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+    current = cv.toDataURL('image/jpeg', 0.92);
+    showCurrent();
+    toast('Captured — now Rotate / Enhance / Add Page');
+  }
+
+  function addPage() {
+    if (!current) { toast('Capture or upload a page first', 'danger'); return; }
+    pages.push(current);
+    current = null;
+    renderPages();
+    showCurrent();
+    toast('Page ' + pages.length + ' added ✓');
+  }
+
+  function rotateTarget() {
+    if (current) return transform(current, 90, false).then(function (d) { current = d; showCurrent(); });
+    if (selected >= 0 && pages[selected]) {
+      return transform(pages[selected], 90, false).then(function (d) { pages[selected] = d; renderPages(); });
+    }
+    return Promise.resolve(toast('Nothing selected to rotate — capture or select a page', 'danger'));
+  }
+  function enhanceTarget() {
+    if (current) return transform(current, 0, true).then(function (d) { current = d; showCurrent(); toast('Enhanced ✓'); });
+    if (selected >= 0 && pages[selected]) {
+      return transform(pages[selected], 0, true).then(function (d) { pages[selected] = d; renderPages(); toast('Enhanced ✓'); });
+    }
+    return Promise.resolve(toast('Nothing selected to enhance — capture or select a page', 'danger'));
+  }
+
+  function renderPages() {
+    var host = $('scanPages');
+    $('scanPageCount').textContent = pages.length;
+    if (!pages.length) {
+      host.innerHTML = '<div class="col-12"><div class="empty-state"><i class="bi bi-stack"></i><h5>No pages yet</h5><p>Capture or upload pages — they will appear here as thumbnails.</p></div></div>';
+      return;
+    }
+    host.innerHTML = pages.map(function (p, i) {
+      return '<div class="col">' +
+        '<div class="scan-thumb' + (i === selected ? ' sel' : '') + '" data-sel="' + i + '" title="Tap to select">' +
+          '<img src="' + p + '" alt="Page ' + (i + 1) + '">' +
+          '<span class="no">' + (i + 1) + '</span>' +
+          '<button class="del" data-delpage="' + i + '" title="Delete page"><i class="bi bi-x"></i></button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function uploadFromGallery(files) {
+    var list = Array.prototype.slice.call(files || []).filter(function (f) { return /^image\//.test(f.type); });
+    if (!list.length) { toast('No images chosen', 'danger'); return; }
+    var chain = Promise.resolve();
+    list.forEach(function (f) {
+      chain = chain.then(function () {
+        return new Promise(function (res) {
+          var r = new FileReader();
+          r.onload = function () { res(r.result); };
+          r.onerror = res;
+          r.readAsDataURL(f);
+        });
+      }).then(function (dataUrl) {
+        return loadImage(dataUrl).then(function (img) { pages.push(drawTo(img, 0, false)); });
+      });
+    });
+    chain.then(function () {
+      renderPages();
+      toast(list.length + ' image' + (list.length > 1 ? 's' : '') + ' added as page' + (list.length > 1 ? 's' : '') + ' ✓');
+    });
+  }
+
+  /* ---------------- save as PDF ---------------- */
+  function savePdf() {
+    if (SN.pay && SN.pay.settings().scanEnabled === false) { toast('The scanner is disabled by the administrator', 'danger'); return; }
+    var all = pages.slice();
+    if (current) all.push(current);
+    if (!all.length) { toast('Add at least one page first', 'danger'); return; }
+    var JsPDF = window.jspdf && window.jspdf.jsPDF;
+    if (!JsPDF) { toast('PDF engine still loading — check internet once, then retry', 'danger'); return; }
+
+    toast('Building your PDF… (' + all.length + ' page' + (all.length > 1 ? 's' : '') + ')');
+    var out = new JsPDF({ unit: 'pt', format: 'a4' });
+    var pw = out.internal.pageSize.getWidth();
+    var ph = out.internal.pageSize.getHeight();
+    var chain = Promise.resolve();
+    all.forEach(function (dataUrl, i) {
+      chain = chain.then(function () {
+        return loadImage(dataUrl).then(function (img) {
+          if (i > 0) out.addPage('a4', 'portrait');
+          var ratio = Math.min(pw / img.naturalWidth, (ph - 40) / img.naturalHeight);
+          var w = img.naturalWidth * ratio, h = img.naturalHeight * ratio;
+          out.addImage(dataUrl, 'JPEG', (pw - w) / 2, 20, w, h);
+        });
+      });
+    });
+    chain.then(function () {
+      var title = ($('scanTitle').value || 'Scanned Document').trim() || 'Scanned Document';
+      var fname = title.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim() + '.pdf';
+      SN.store.bumpStat('exports');
+      out.save(fname);
+      toast('PDF saved ✓ ' + fname);
+      if (SN.pay) SN.pay.log('Scanner: saved "' + title + '" (' + all.length + ' page' + (all.length > 1 ? 's' : '') + ')', 'info');
+      if ($('scanSaveLib').checked) {
+        var blob = out.output('blob');
+        var fileId = SN.uid('f');
+        SN.store.putFile(fileId, blob, { name: fname }).then(function () {
+          var doc = SN.store.newDoc('pdf', title, { fileId: fileId, name: fname }, { folder: 'Documents', tags: ['scan'] });
+          return SN.store.putDoc(doc);
+        }).then(function () {
+          SN.store.bumpStat('created');
+          if (SN.pay) SN.pay.trackDoc();
+          toast('Saved to My Documents ✓');
+        }).catch(function () { toast('Could not save to the library', 'danger'); });
+      }
+      pages = []; current = null; selected = -1;
+      renderPages(); showCurrent();
+    }).catch(function () {
+      toast('Could not build the PDF — try again', 'danger');
+    });
+  }
+
+  /* ---------------- wiring ---------------- */
+  function wire() {
+    $('scanStartBtn').addEventListener('click', toggleCamera);
+    $('scanStartBtn2').addEventListener('click', startCamera);
+    $('scanCaptureBtn').addEventListener('click', capture);
+    $('scanRotateBtn').addEventListener('click', function () { rotateTarget(); });
+    $('scanEnhanceBtn').addEventListener('click', function () { enhanceTarget(); });
+    $('scanAddBtn').addEventListener('click', addPage);
+    $('scanRotateCurrent').addEventListener('click', function () { rotateTarget(); });
+    $('scanEnhanceCurrent').addEventListener('click', function () { enhanceTarget(); });
+    $('scanAddCurrent').addEventListener('click', addPage);
+    $('scanDiscard').addEventListener('click', function () { current = null; showCurrent(); });
+
+    ['scanUploadBtn', 'scanUploadBtn2'].forEach(function (id) {
+      $(id).addEventListener('click', function () { $('scanFile').click(); });
+    });
+    $('scanFile').addEventListener('change', function () {
+      uploadFromGallery(this.files);
+      this.value = '';
+    });
+
+    $('scanPages').addEventListener('click', function (e) {
+      var del = e.target.closest('[data-delpage]');
+      if (del) {
+        pages.splice(parseInt(del.getAttribute('data-delpage'), 10), 1);
+        selected = -1;
+        renderPages();
+        return;
+      }
+      var th = e.target.closest('[data-sel]');
+      if (th) {
+        selected = parseInt(th.getAttribute('data-sel'), 10);
+        renderPages();
+        toast('Page ' + (selected + 1) + ' selected — Rotate / Enhance will act on it');
+      }
+    });
+
+    $('scanSavePdfBtn').addEventListener('click', savePdf);
+
+    if (SN.pay && SN.pay.settings().scanEnabled === false) {
+      var dis = document.createElement('div');
+      dis.className = 'scan-disabled';
+      dis.innerHTML = '<div><i class="bi bi-slash-circle" style="font-size:2.4rem"></i><h5 class="mt-2">Scanner is disabled</h5>' +
+        '<p class="mb-0">The administrator has turned the scanner off.<br>Contact Stratenet — 0773252005.</p></div>';
+      $('scanStage').appendChild(dis);
+      ['scanCaptureBtn', 'scanRotateBtn', 'scanEnhanceBtn', 'scanAddBtn', 'scanUploadBtn', 'scanStartBtn2', 'scanUploadBtn2'].forEach(function (id) {
+        $(id).disabled = true;
+      });
+    }
+
+    window.addEventListener('beforeunload', function () { if (stream) stopCamera(true); });
+    renderPages();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+</script>
+</body>
+</html>
+<!--END-SCAN-->

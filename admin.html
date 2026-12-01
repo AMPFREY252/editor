@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Admin Dashboard — Stratenet Docs</title>
+<meta name="theme-color" content="#0A1128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F59E0B'/%3E%3Cstop offset='1' stop-color='%23B45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='34' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+  :root{
+    --adm-navy:#0A1128; --adm-gold:#F59E0B; --adm-gold-soft:rgba(245,158,11,.14);
+    --adm-ink:#0f172a; --adm-muted:#8b95ad; --adm-line:rgba(255,255,255,.08);
+    --adm-bg:#f2f5fb; --adm-card:#ffffff;
+    --sn-blue:#2563EB; --sn-green:#25D366; --sn-purple:#7C3AED; --sn-red:#ef4444;
+    --sn-font-body:'Inter',system-ui,sans-serif; --sn-font-disp:'Outfit',var(--sn-font-body);
+  }
+  body{ font-family:var(--sn-font-body); background:var(--adm-bg); color:var(--adm-ink); }
+  h1,h2,h3,h4,h5,h6{ font-family:var(--sn-font-disp); letter-spacing:-.02em; }
+  ::-webkit-scrollbar{ width:10px; height:10px; } ::-webkit-scrollbar-thumb{ background:#c9d0e2; border-radius:20px; }
+
+  .adm-login{ position:fixed; inset:0; z-index:2000; display:grid; place-items:center;
+    background:radial-gradient(1200px 600px at 20% -10%, rgba(124,58,237,.35), transparent 60%),
+               radial-gradient(1000px 500px at 90% 110%, rgba(245,158,11,.25), transparent 60%),
+               linear-gradient(160deg,#0A1128 0%,#131c40 100%); }
+  .adm-login-card{ width:min(420px,92vw); background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12);
+    border-radius:22px; padding:38px 30px; backdrop-filter:blur(14px); color:#fff; box-shadow:0 30px 80px -30px rgba(0,0,0,.6); }
+  .adm-login-card .tile{ width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:1.6rem;
+    background:linear-gradient(135deg,var(--adm-gold),#B45309); color:#fff; margin:0 auto 14px; }
+  .adm-login-card .form-control{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:#fff; padding:.72rem 1rem; }
+  .adm-login-card .form-control::placeholder{ color:rgba(255,255,255,.45); }
+  .adm-login-card .form-control:focus{ background:rgba(255,255,255,.12); border-color:var(--adm-gold); box-shadow:0 0 0 .2rem rgba(245,158,11,.2); color:#fff; }
+  .btn-adm-gold{ background:linear-gradient(135deg,var(--adm-gold),#d97706); color:#1a1302; font-weight:700; border:none; }
+  .btn-adm-gold:hover{ filter:brightness(1.06); color:#1a1302; }
+
+  .adm-shell{ display:flex; min-height:100vh; }
+  .adm-sidebar{ width:264px; flex-shrink:0; background:linear-gradient(180deg,var(--adm-navy) 0%,#0c1530 100%);
+    color:#fff; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; z-index:1030; }
+  .adm-brand{ display:flex; align-items:center; gap:.7rem; padding:20px 18px 16px; border-bottom:1px solid var(--adm-line); }
+  .adm-brand .tile{ width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.3rem;
+    background:linear-gradient(135deg,var(--adm-gold),#B45309); color:#fff; }
+  .adm-brand b{ font-family:var(--sn-font-disp); font-size:1.06rem; line-height:1.1; display:block; }
+  .adm-brand small{ color:var(--adm-muted); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; font-weight:600; }
+  .adm-nav{ padding:14px 12px; display:flex; flex-direction:column; gap:4px; flex:1; overflow-y:auto; }
+  .adm-nav .lbl{ font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--adm-muted); font-weight:700; padding:10px 12px 4px; }
+  .adm-nav a{ display:flex; align-items:center; gap:.7rem; color:#c7cee2; text-decoration:none; font-weight:600; font-size:.94rem;
+    padding:.66rem .8rem; border-radius:11px; transition:.18s; }
+  .adm-nav a i{ width:20px; text-align:center; font-size:1.05rem; }
+  .adm-nav a:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .adm-nav a.active{ background:var(--adm-gold-soft); color:var(--adm-gold); box-shadow:inset 3px 0 0 var(--adm-gold); }
+  .adm-nav a .cnt{ margin-left:auto; background:var(--sn-red); color:#fff; font-size:.68rem; font-weight:700;
+    border-radius:20px; padding:.1rem .5rem; }
+  .adm-side-foot{ padding:14px; border-top:1px solid var(--adm-line); }
+  .adm-side-foot a{ color:#c7cee2; font-size:.85rem; text-decoration:none; display:flex; align-items:center; gap:.6rem; padding:.5rem .6rem; border-radius:9px; }
+  .adm-side-foot a:hover{ background:rgba(255,255,255,.06); color:#fff; }
+
+  .adm-main{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .adm-topbar{ position:sticky; top:0; z-index:1020; background:rgba(255,255,255,.85); backdrop-filter:blur(12px);
+    border-bottom:1px solid #e7eaf3; padding:.8rem 0; }
+  .adm-content{ padding:26px 22px 60px; max-width:1250px; width:100%; margin:0 auto; }
+  .adm-title h4{ margin:0; font-weight:800; }
+  .adm-title small{ color:var(--adm-muted); }
+
+  /* ---------- Cards / stats ---------- */
+  .adm-card{ background:var(--adm-card); border:1px solid #e7eaf3; border-radius:16px; box-shadow:0 10px 30px -18px rgba(10,17,40,.14); }
+  .adm-stat{ padding:18px 18px 16px; }
+  .adm-stat .ico{ width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;margin-bottom:10px; }
+  .adm-stat .num{ font-family:var(--sn-font-disp); font-weight:800; font-size:1.65rem; line-height:1; }
+  .adm-stat .lbl{ color:var(--adm-muted); font-size:.8rem; font-weight:600; margin-top:4px; }
+  .i-blue{ background:rgba(37,99,235,.12); color:var(--sn-blue); }
+  .i-purple{ background:rgba(124,58,237,.12); color:var(--sn-purple); }
+  .i-gold{ background:var(--adm-gold-soft); color:#b45309; }
+  .i-green{ background:rgba(37,211,102,.14); color:#128C7E; }
+  .i-red{ background:rgba(239,68,68,.12); color:var(--sn-red); }
+  .i-navy{ background:rgba(10,17,40,.09); color:var(--adm-navy); }
+
+  /* ---------- Tables ---------- */
+  .adm-table-wrap{ overflow-x:auto; }
+  .adm-table-wrap .head{ padding:16px 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; border-bottom:1px solid #eef1f8; }
+  .adm-table-wrap .head h5{ margin:0; font-weight:800; }
+  .adm-table-wrap .head .hint{ color:var(--adm-muted); font-size:.8rem; }
+  table.adm-t{ width:100%; border-collapse:collapse; font-size:.9rem; }
+  table.adm-t th{ text-align:left; font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--adm-muted);
+    font-weight:700; padding:.7rem 14px; background:#f8faff; border-bottom:1px solid #eef1f8; white-space:nowrap; }
+  table.adm-t td{ padding:.72rem 14px; border-bottom:1px solid #f1f4fb; vertical-align:middle; }
+  table.adm-t tr:last-child td{ border-bottom:none; }
+  table.adm-t .name{ font-weight:700; }
+  .badge-free{ background:#eef1f8; color:#5b6478; } .badge-pro{ background:var(--adm-gold-soft); color:#b45309; }
+  .badge-blocked{ background:rgba(239,68,68,.14); color:#dc2626; }
+  .badge-pending{ background:rgba(245,158,11,.16); color:#b45309; }
+  .badge-approved{ background:rgba(37,211,102,.16); color:#128C7E; }
+  .badge-rejected{ background:rgba(239,68,68,.14); color:#dc2626; }
+  .badge-code{ background:rgba(124,58,237,.12); color:var(--sn-purple); font-family:monospace; font-weight:700; }
+  .btn-xs{ --bs-btn-padding-y:.22rem; --bs-btn-padding-x:.55rem; --bs-btn-font-size:.74rem; border-radius:8px; font-weight:600; }
+
+  .act-item{ display:flex; gap:12px; padding:.72rem 18px; border-bottom:1px solid #f1f4fb; font-size:.88rem; align-items:flex-start; }
+  .act-item:last-child{ border-bottom:none; }
+  .act-item .ic{ width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0;font-size:.85rem; }
+  .chart-box{ height:290px; position:relative; }
+  .form-check-input:checked{ background-color:var(--sn-blue); border-color:var(--sn-blue); }
+  .form-switch .form-check-input{ cursor:pointer; }
+  .code-chip{ font-family:monospace; font-weight:700; background:#f4f2ea; border:1px dashed #d8cba4; padding:.15rem .5rem; border-radius:8px; }
+  .adm-empty{ text-align:center; color:var(--adm-muted); padding:34px 10px; }
+  .adm-empty i{ font-size:2rem; display:block; margin-bottom:8px; opacity:.6; }
+  /* shared button styles (style.css is not loaded on this page) */
+  .btn-soft{ background:#eef1f8; color:var(--adm-ink); border:none; font-weight:600; }
+  .btn-soft:hover{ background:#e0e7f3; color:var(--adm-ink); }
+  .btn-gold{ background:linear-gradient(135deg,var(--adm-gold),#d97706); color:#1a1302; border:none; font-weight:700; }
+  .btn-gradient{ background:linear-gradient(135deg,#2563EB,#7C3AED); color:#fff; border:none; font-weight:700; }
+  .btn-wa{ background:var(--sn-green); color:#fff; border:none; font-weight:700; }
+  .badge{ font-weight:600; }
+  .minw0{ min-width:0; }
+  @media (max-width: 991.98px){
+    .adm-shell{ display:block; }
+    .adm-sidebar{ width:100%; height:auto; position:sticky; top:0; }
+    .adm-nav{ flex-direction:row; overflow-x:auto; padding:8px 10px; }
+    .adm-nav .lbl{ display:none; }
+    .adm-nav a{ white-space:nowrap; }
+    .adm-nav a .cnt{ margin-left:.3rem; }
+    .adm-side-foot{ display:none; }
+    .adm-brand{ padding:12px 16px; }
+  }
+</style>
+</head>
+<body data-paywall="off">
+
+<!-- ============ LOGIN GATE ============ -->
+<div class="adm-login" id="admLogin">
+  <div class="adm-login-card text-center">
+    <div class="tile"><i class="bi bi-shield-lock-fill"></i></div>
+    <h4 class="fw-bold mb-1">Stratenet Admin</h4>
+    <p class="mb-4" style="color:rgba(255,255,255,.55);font-size:.9rem">Stratenetcomputing and Digital Media<br>Enter the admin password to continue.</p>
+    <div class="text-start">
+      <label class="form-label small fw-semibold" style="color:rgba(255,255,255,.75)">Password</label>
+      <div class="input-group mb-1">
+        <input type="password" class="form-control" id="admPass" placeholder="••••••••••••" autocomplete="current-password">
+        <button class="btn btn-outline-light" type="button" id="admPassEye" aria-label="Show password"><i class="bi bi-eye"></i></button>
+      </div>
+      <div class="text-warning small mb-3 d-none" id="admLoginMsg"></div>
+      <button class="btn btn-adm-gold w-100 py-2" id="admLoginBtn"><i class="bi bi-unlock-fill me-1"></i> Log in to Dashboard</button>
+      <a class="btn btn-outline-light w-100 mt-2" href="index.html"><i class="bi bi-arrow-left me-1"></i> Back to Stratenet Docs</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div class="adm-shell d-none" id="admShell">
+
+  <!-- Sidebar -->
+  <aside class="adm-sidebar">
+    <div class="adm-brand">
+      <span class="tile">A</span>
+      <span><b>Stratenet Admin</b><small>Payments · Users · Codes</small></span>
+    </div>
+    <nav class="adm-nav" id="admNav">
+      <span class="lbl">Manage</span>
+      <a href="#" data-sec="overview" class="active"><i class="bi bi-speedometer2"></i> Overview</a>
+      <a href="#" data-sec="payments"><i class="bi bi-cash-coin"></i> Payment Requests <span class="cnt d-none" id="navPayCnt">0</span></a>
+      <a href="#" data-sec="users"><i class="bi bi-people"></i> Users</a>
+      <a href="#" data-sec="codes"><i class="bi bi-key"></i> Activation Codes</a>
+      <span class="lbl">System</span>
+      <a href="#" data-sec="settings"><i class="bi bi-sliders"></i> Settings</a>
+      <a href="#" data-sec="activity"><i class="bi bi-clock-history"></i> Activity Log</a>
+    </nav>
+    <div class="adm-side-foot">
+      <a href="index.html"><i class="bi bi-box-arrow-up-right"></i> Open Stratenet Docs</a>
+      <a href="tel:0773252005"><i class="bi bi-telephone"></i> 0773252005</a>
+      <a href="#" id="admLogout"><i class="bi bi-box-arrow-left"></i> Log out</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="adm-main">
+    <div class="adm-topbar">
+      <div class="adm-content d-flex align-items-center justify-content-between flex-wrap gap-2" style="padding-top:0;padding-bottom:0">
+        <div class="adm-title">
+          <h4 id="admPageTitle">Overview</h4>
+          <small>Stratenetcomputing and Digital Media — Admin Dashboard</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge badge-pro px-3 py-2 rounded-pill"><i class="bi bi-shield-lock-fill me-1"></i> ADMIN</span>
+          <button class="btn btn-soft btn-sm" id="admRefresh" title="Refresh data"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="adm-content">
+
+      <!-- ====== OVERVIEW ====== -->
+      <section id="sec-overview">
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-4 col-xl-2"><div class="adm-card adm-stat"><span class="ico i-blue"><i class="bi bi-people-fill"></i></span><div class="num" id="stUsers">0</div><div class="lbl">Total Users</div></div></div>
+          <div class="col-6 col-lg-4 col-xl-2"><div class="adm-card adm-stat"><span class="ico i-purple"><i class="bi bi-file-earmark-text-fill"></i></span><div class="num" id="stDocs">0</div><div class="lbl">Docs Created</div></div></div>
+          <div class="col-6 col-lg-4 col-xl-2"><div class="adm-card adm-stat"><span class="ico i-green"><i class="bi bi-download"></i></span><div class="num" id="stDownloads">0</div><div class="lbl">Downloads</div></div></div>
+          <div class="col-6 col-lg-4 col-xl-2"><div class="adm-card adm-stat"><span class="ico i-gold"><i class="bi bi-hourglass-split"></i></span><div class="num" id="stPending">0</div><div class="lbl">Pending Payments</div></div></div>
+          <div class="col-6 col-lg-4 col-xl-2"><div class="adm-card adm-stat"><span class="ico i-navy"><i class="bi bi-cash-stack"></i></span><div class="num" id="stEarnings">0</div><div class="lbl">Earnings (UGX)</div></div></div>
+          <div class="col-6 col-lg-4 col-xl-2"><div class="adm-card adm-stat"><span class="ico i-red"><i class="bi bi-star-fill"></i></span><div class="num" id="stPro">0</div><div class="lbl">PRO Users</div></div></div>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-lg-7"><div class="adm-card p-3"><h6 class="fw-bold mb-2 px-1"><i class="bi bi-bar-chart-fill me-1" style="color:var(--sn-blue)"></i> Documents by editor type</h6><div class="chart-box"><canvas id="chartBar"></canvas></div></div></div>
+          <div class="col-lg-5"><div class="adm-card p-3"><h6 class="fw-bold mb-2 px-1"><i class="bi bi-pie-chart-fill me-1" style="color:var(--adm-gold)"></i> Users: Free vs PRO vs Blocked</h6><div class="chart-box"><canvas id="chartPie"></canvas></div></div></div>
+        </div>
+        <div class="adm-card adm-table-wrap">
+          <div class="head"><h5><i class="bi bi-clock-history me-2" style="color:var(--adm-gold)"></i>Latest activity</h5><span class="hint"> newest first</span></div>
+          <div id="ovActivity"></div>
+        </div>
+      </section>
+
+      <!-- ====== PAYMENTS ====== -->
+      <section id="sec-payments" class="d-none">
+        <div class="adm-card adm-table-wrap">
+          <div class="head">
+            <h5><i class="bi bi-cash-coin me-2" style="color:var(--adm-gold)"></i> Payment Requests</h5>
+            <span class="hint">Approving unlocks the user's downloads on this device. For users on other devices, send them an activation code.</span>
+          </div>
+          <div id="payTable"></div>
+        </div>
+      </section>
+
+      <!-- ====== USERS ====== -->
+      <section id="sec-users" class="d-none">
+        <div class="adm-card adm-table-wrap">
+          <div class="head"><h5><i class="bi bi-people-fill me-2" style="color:var(--sn-blue)"></i> Users</h5><span class="hint">Everyone who requested a payment, redeemed a code or used this device.</span></div>
+          <div id="userTable"></div>
+        </div>
+      </section>
+
+      <!-- ====== CODES ====== -->
+      <section id="sec-codes" class="d-none">
+        <div class="adm-card p-3 mb-3">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <button class="btn btn-adm-gold" id="genCodeBtn"><i class="bi bi-key-fill me-1"></i> Generate Code (STRATE-PRO-XXXX)</button>
+            <span class="text-muted small">Give a code to any user — they enter it in the paywall to unlock PRO instantly.</span>
+          </div>
+        </div>
+        <div class="adm-card adm-table-wrap">
+          <div class="head"><h5><i class="bi bi-key-fill me-2" style="color:var(--sn-purple)"></i> Activation Codes</h5><span class="hint" id="codeHint"></span></div>
+          <div id="codeTable"></div>
+        </div>
+      </section>
+
+      <!-- ====== SETTINGS ====== -->
+      <section id="sec-settings" class="d-none">
+        <div class="adm-card p-3 p-md-4 mb-3">
+          <h5 class="fw-bold mb-3"><i class="bi bi-cash-stack me-2" style="color:var(--adm-gold)"></i> Pricing</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">Download price (UGX per file)</label>
+              <input type="number" min="0" step="500" id="setDlPrice" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small">PRO price (UGX per month)</label>
+              <input type="number" min="0" step="500" id="setProPrice" class="form-control">
+            </div>
+          </div>
+        </div>
+        <div class="adm-card p-3 p-md-4 mb-3">
+          <h5 class="fw-bold mb-3"><i class="bi bi-toggles me-2" style="color:var(--sn-blue)"></i> Feature switches</h5>
+          <div class="row g-3">
+            <div class="col-md-4"><div class="form-check form-switch p-2 rounded-3" style="background:#f8faff">
+              <input class="form-check-input" type="checkbox" id="setFreeDl">
+              <label class="form-check-label fw-semibold small" for="setFreeDl">Free downloads for everyone <span class="d-block text-muted fw-normal">When ON, downloads are free (no payment needed)</span></label>
+            </div></div>
+            <div class="col-md-4"><div class="form-check form-switch p-2 rounded-3" style="background:#f8faff">
+              <input class="form-check-input" type="checkbox" id="setAi">
+              <label class="form-check-label fw-semibold small" for="setAi">Stratenet AI <span class="d-block text-muted fw-normal">AI panel in the Document Editor</span></label>
+            </div></div>
+            <div class="col-md-4"><div class="form-check form-switch p-2 rounded-3" style="background:#f8faff">
+              <input class="form-check-input" type="checkbox" id="setScan">
+              <label class="form-check-label fw-semibold small" for="setScan">Scanner <span class="d-block text-muted fw-normal">Camera scan page (scan.html)</span></label>
+            </div></div>
+          </div>
+        </div>
+        <div class="adm-card p-3 p-md-4 mb-3">
+          <h5 class="fw-bold mb-3"><i class="bi bi-megaphone-fill me-2" style="color:var(--sn-purple)"></i> Announcement banner</h5>
+          <input type="text" id="setAnnouncement" class="form-control mb-2" maxlength="140" placeholder="e.g. PRO is now only UGX 15,000 this month!">
+          <div class="text-muted small">Shows as a gold banner at the top of every user page. Leave empty to hide it.</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-adm-gold px-4" id="saveSettingsBtn"><i class="bi bi-check2-circle me-1"></i> Save Settings</button>
+          <button class="btn btn-soft px-4" id="exportDataBtn"><i class="bi bi-download me-1"></i> Export Data (JSON)</button>
+        </div>
+      </section>
+
+      <!-- ====== ACTIVITY LOG ====== -->
+      <section id="sec-activity" class="d-none">
+        <div class="adm-card adm-table-wrap">
+          <div class="head"><h5><i class="bi bi-clock-history me-2" style="color:var(--adm-gold)"></i> Activity Log</h5><span class="hint"> last 300 events</span></div>
+          <div id="actList"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCRIPTS ============ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/paywall.js"></script>
+<script>
+/* =========================================================
+   STRATENET ADMIN — dashboard logic
+   Password: Strate@ampfrey · 3 wrong tries = 1 minute lock
+   Session + lock are kept in sessionStorage.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var PASSWORD = 'Strate@ampfrey';
+  var LOCK_MS = 60000;
+  var MAX_TRIES = 3;
+  var charts = { bar: null, pie: null };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return SN.esc(String(s == null ? '' : s)); }
+  function dt(ts) {
+    var d = new Date(ts || Date.now());
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) +
+      ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+  function intl(phone) { return SN.pay.normPhone(phone); }
+
+  /* ---------------- login gate ---------------- */
+  function tries() { return parseInt(sessionStorage.getItem('stratenet_admin_tries') || '0', 10); }
+  function setTries(n) { sessionStorage.setItem('stratenet_admin_tries', String(n)); }
+  function lockUntil() { return parseInt(sessionStorage.getItem('stratenet_admin_lock') || '0', 10); }
+  function setLock(t) { sessionStorage.setItem('stratenet_admin_lock', String(t)); }
+  function loggedIn() { return sessionStorage.getItem('stratenet_admin') === '1'; }
+
+  var lockTimer = null;
+  function loginMsg(html) {
+    var m = $('admLoginMsg');
+    if (!html) { m.classList.add('d-none'); m.innerHTML = ''; return; }
+    m.innerHTML = html; m.classList.remove('d-none');
+  }
+  function startLockCountdown() {
+    clearInterval(lockTimer);
+    lockTimer = setInterval(function () {
+      var left = Math.ceil((lockUntil() - Date.now()) / 1000);
+      if (left <= 0) { clearInterval(lockTimer); loginMsg(''); enableLogin(true); return; }
+      loginMsg('<i class="bi bi-lock-fill"></i> Too many wrong attempts — locked for <b>' + left + 's</b>.');
+    }, 500);
+  }
+  function enableLogin(on) {
+    $('admPass').disabled = !on;
+    $('admLoginBtn').disabled = !on;
+  }
+  function attemptLogin() {
+    var now = Date.now();
+    if (now < lockUntil()) { startLockCountdown(); enableLogin(false); return; }
+    var val = $('admPass').value;
+    if (val === PASSWORD) {
+      sessionStorage.setItem('stratenet_admin', '1');
+      setTries(0);
+      enter();
+      SN.pay.log('Admin logged in to dashboard', 'admin');
+      return;
+    }
+    var t = tries() + 1;
+    if (t >= MAX_TRIES) {
+      setTries(0);
+      setLock(now + LOCK_MS);
+      enableLogin(false);
+      startLockCountdown();
+      SN.pay.log('Admin login locked for 1 minute (3 wrong attempts)', 'admin');
+    } else {
+      setTries(t);
+      loginMsg('<i class="bi bi-x-circle-fill"></i> Wrong password — ' + (MAX_TRIES - t) + ' attempt' + (MAX_TRIES - t === 1 ? '' : 's') + ' left before a 1-minute lock.');
+    }
+    $('admPass').value = '';
+    $('admPass').focus();
+  }
+  function enter() {
+    $('admLogin').classList.add('d-none');
+    $('admShell').classList.remove('d-none');
+    renderAll();
+  }
+  function logout() {
+    sessionStorage.removeItem('stratenet_admin');
+    location.reload();
+  }
+
+  /* ---------------- section nav ---------------- */
+  var TITLES = {
+    overview: 'Overview', payments: 'Payment Requests', users: 'Users',
+    codes: 'Activation Codes', settings: 'Settings', activity: 'Activity Log'
+  };
+  function showSection(sec) {
+    Object.keys(TITLES).forEach(function (s) {
+      var el = $('sec-' + s);
+      if (el) el.classList.toggle('d-none', s !== sec);
+    });
+    document.querySelectorAll('#admNav a[data-sec]').forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-sec') === sec);
+    });
+    $('admPageTitle').textContent = TITLES[sec] || 'Overview';
+  }
+
+  /* ---------------- stats + charts ---------------- */
+  function loadStats() {
+    var st = SN.store.getStats();
+    var pays = SN.pay.payments();
+    var usrs = SN.pay.users();
+    var approved = pays.filter(function (p) { return p.status === 'approved'; });
+    var pending = pays.filter(function (p) { return p.status === 'pending'; });
+    var earnings = approved.reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0);
+    $('stUsers').textContent = usrs.length.toLocaleString();
+    $('stPending').textContent = pending.length.toLocaleString();
+    $('stEarnings').textContent = earnings.toLocaleString();
+    $('stDownloads').textContent = (st.exports || 0).toLocaleString();
+    $('stPro').textContent = usrs.filter(function (u) { return u.status === 'pro'; }).length.toLocaleString();
+    var navBadge = $('navPayCnt');
+    if (pending.length) { navBadge.textContent = pending.length; navBadge.classList.remove('d-none'); }
+    else navBadge.classList.add('d-none');
+
+    return SN.store.allDocs().then(function (docs) {
+      var live = docs.filter(function (d) { return !d.trashed; });
+      $('stDocs').textContent = Math.max(live.length, st.created || 0).toLocaleString();
+      drawBar(live);
+      drawPie(usrs);
+    }).catch(function () {
+      $('stDocs').textContent = (SN.store.getStats().created || 0).toLocaleString();
+    });
+  }
+
+  var TYPE_NAMES = {
+    document: 'Document', latex: 'LaTeX', markdown: 'Markdown', notes: 'Notes', code: 'Code',
+    sheet: 'Sheet', presentation: 'Slides', cv: 'CV', pdf: 'PDF', image: 'Image',
+    form: 'Form', whiteboard: 'Whiteboard'
+  };
+  function drawBar(docs) {
+    if (!window.Chart) return;
+    var counts = {};
+    Object.keys(TYPE_NAMES).forEach(function (k) { counts[k] = 0; });
+    (docs || []).forEach(function (d) { counts[d.type] = (counts[d.type] || 0) + 1; });
+    var labels = Object.keys(TYPE_NAMES);
+    var data = labels.map(function (k) { return counts[k] || 0; });
+    if (charts.bar) { charts.bar.data.datasets[0].data = data; charts.bar.update(); return; }
+    charts.bar = new Chart($('chartBar'), {
+      type: 'bar',
+      data: { labels: labels.map(function (l) { return TYPE_NAMES[l]; }),
+        datasets: [{ label: 'Documents', data: data, backgroundColor: '#2563EB', borderRadius: 7, maxBarThickness: 34 }] },
+      options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef1f8' } }, x: { grid: { display: false } } } }
+    });
+  }
+  function drawPie(usrs) {
+    if (!window.Chart) return;
+    var free = usrs.filter(function (u) { return u.status === 'free' || !u.status; }).length;
+    var pro = usrs.filter(function (u) { return u.status === 'pro'; }).length;
+    var blocked = usrs.filter(function (u) { return u.status === 'blocked'; }).length;
+    var data = [free, pro, blocked];
+    if (charts.pie) { charts.pie.data.datasets[0].data = data; charts.pie.update(); return; }
+    charts.pie = new Chart($('chartPie'), {
+      type: 'pie',
+      data: { labels: ['Free', 'PRO', 'Blocked'],
+        datasets: [{ data: data, backgroundColor: ['#2563EB', '#F59E0B', '#ef4444'], borderWidth: 2, borderColor: '#fff' }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+
+  /* ---------------- payments table + actions ---------------- */
+  function planBadge(p) {
+    return p.plan === 'pro' ? '<span class="badge badge-pro">PRO</span>' : '<span class="badge badge-free">Per Download</span>';
+  }
+  function statusBadge(s) {
+    var map = { pending: 'badge-pending', approved: 'badge-approved', rejected: 'badge-rejected' };
+    var label = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
+    return '<span class="badge ' + (map[s] || 'badge-free') + '">' + (label[s] || s) + '</span>';
+  }
+  function waLink(phone, name) {
+    var msg = 'Hi ' + (name || '') + ', this is Stratenet (0773252005) about your Stratenet Docs payment.';
+    return 'https://wa.me/' + intl(phone) + '?text=' + encodeURIComponent(msg);
+  }
+  function renderPayments() {
+    var host = $('payTable');
+    var pays = SN.pay.payments();
+    if (!pays.length) {
+      host.innerHTML = '<div class="adm-empty"><i class="bi bi-inboxes"></i>No payment requests yet.<br><small>When a user presses “I Have Sent Money”, the request appears here.</small></div>';
+      return;
+    }
+    var rows = pays.map(function (p) {
+      var actions = (p.status === 'pending'
+        ? '<button class="btn btn-xs btn-success me-1" data-approve="' + p.id + '"><i class="bi bi-check2-circle"></i> Approve & Unlock</button>' +
+          '<button class="btn btn-xs btn-outline-danger me-1" data-reject="' + p.id + '"><i class="bi bi-x-circle"></i> Reject</button>'
+        : '') +
+        '<a class="btn btn-xs btn-soft me-1" href="tel:' + esc(p.phone) + '" title="Call"><i class="bi bi-telephone"></i></a>' +
+        '<a class="btn btn-xs btn-soft" href="' + waLink(p.phone, p.name) + '" target="_blank" rel="noopener" title="WhatsApp user"><i class="bi bi-whatsapp" style="color:#25D366"></i></a>';
+      return '<tr>' +
+        '<td class="name">' + esc(p.name) + '</td>' +
+        '<td>' + esc(p.phone) + '</td>' +
+        '<td>' + planBadge(p) + '</td>' +
+        '<td><b>' + SN.pay.fmtUGX(p.amount) + '</b></td>' +
+        '<td class="text-truncate" style="max-width:170px" title="' + esc(p.doc) + '">' + esc(p.doc) + '</td>' +
+        '<td><small>' + dt(p.date) + '</small></td>' +
+        '<td>' + statusBadge(p.status) + '</td>' +
+        '<td class="text-nowrap">' + actions + '</td></tr>';
+    }).join('');
+    host.innerHTML = '<table class="adm-t"><thead><tr>' +
+      '<th>Name</th><th>Phone</th><th>Plan</th><th>Amount</th><th>Doc</th><th>Date</th><th>Status</th><th>Actions</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function approvePayment(id) {
+    var p = SN.pay.setPaymentStatus(id, 'approved');
+    if (!p) return;
+    var u = SN.pay.ensureUser(p.name, p.phone);
+    if (p.plan === 'pro') SN.pay.updateUser(u.id, { status: 'pro' });
+    else SN.pay.updateUser(u.id, { credits: (u.credits | 0) + 1 });
+    SN.pay.log('APPROVED: ' + p.name + ' paid ' + SN.pay.fmtUGX(p.amount) + ' (' + SN.pay.planLabel(p.plan) + ') for "' + p.doc + '" — downloads unlocked', 'approve');
+    SN.toast('Payment approved — ' + p.name + ' unlocked');
+    renderAll();
+  }
+  function rejectPayment(id) {
+    var p = SN.pay.setPaymentStatus(id, 'rejected');
+    if (!p) return;
+    SN.pay.log('REJECTED: payment request from ' + p.name + ' (' + SN.pay.fmtUGX(p.amount) + ')', 'reject');
+    SN.toast('Payment rejected', 'danger');
+    renderAll();
+  }
+
+  /* ---------------- users table + actions ---------------- */
+  function userStatusBadge(u) {
+    var map = { free: 'badge-free', pro: 'badge-pro', blocked: 'badge-blocked' };
+    var label = { free: 'Free', pro: 'PRO', blocked: 'Blocked' };
+    return '<span class="badge ' + (map[u.status] || 'badge-free') + '">' + (label[u.status] || 'Free') + '</span>';
+  }
+  function renderUsers() {
+    var host = $('userTable');
+    var usrs = SN.pay.users().slice().sort(function (a, b) { return (b.lastSeen || 0) - (a.lastSeen || 0); });
+    if (!usrs.length) {
+      host.innerHTML = '<div class="adm-empty"><i class="bi bi-people"></i>No users yet.<br><small>Users appear here after they request a payment or redeem a code.</small></div>';
+      return;
+    }
+    var rows = usrs.map(function (u) {
+      var actions =
+        (u.status === 'pro'
+          ? '<span class="text-muted small me-1"><i class="bi bi-star-fill" style="color:var(--adm-gold)"></i></span>'
+          : '<button class="btn btn-xs btn-warning me-1" data-makepro="' + u.id + '"><i class="bi bi-star"></i> Make PRO</button>') +
+        (u.status === 'blocked'
+          ? '<button class="btn btn-xs btn-outline-success me-1" data-block="' + u.id + '"><i class="bi bi-unlock"></i> Unblock</button>'
+          : '<button class="btn btn-xs btn-outline-danger me-1" data-block="' + u.id + '"><i class="bi bi-slash-circle"></i> Block</button>') +
+        '<a class="btn btn-xs btn-soft" href="tel:' + esc(u.phone) + '" title="Call"><i class="bi bi-telephone"></i></a>';
+      return '<tr>' +
+        '<td class="name">' + esc(u.name) + '</td>' +
+        '<td>' + esc(u.phone) + '</td>' +
+        '<td>' + (u.docs || 0) + '</td>' +
+        '<td>' + userStatusBadge(u) + '</td>' +
+        '<td><small>' + dt(u.joined) + '</small></td>' +
+        '<td class="text-nowrap">' + actions + '</td></tr>';
+    }).join('');
+    host.innerHTML = '<table class="adm-t"><thead><tr>' +
+      '<th>Name</th><th>Phone</th><th>Docs</th><th>Status</th><th>Joined</th><th>Actions</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function makePro(id) {
+    var u = SN.pay.updateUser(id, { status: 'pro' });
+    if (u) { SN.pay.log('User upgraded to PRO: ' + u.name + ' (' + u.phone + ')', 'user'); SN.toast(u.name + ' is now PRO'); }
+    renderAll();
+  }
+  function toggleBlock(id) {
+    var u = SN.pay.users().filter(function (x) { return x.id === id; })[0];
+    if (!u) return;
+    var next = u.status === 'blocked' ? 'free' : 'blocked';
+    SN.pay.updateUser(id, { status: next });
+    SN.pay.log((next === 'blocked' ? 'BLOCKED' : 'UNBLOCKED') + ' user: ' + u.name + ' (' + u.phone + ')', next === 'blocked' ? 'block' : 'user');
+    SN.toast(u.name + (next === 'blocked' ? ' blocked' : ' unblocked'), next === 'blocked' ? 'danger' : undefined);
+    renderAll();
+  }
+
+  /* ---------------- activation codes ---------------- */
+  function renderCodes() {
+    var host = $('codeTable');
+    var list = SN.pay.codes();
+    var unused = list.filter(function (c) { return c.status !== 'used'; }).length;
+    $('codeHint').textContent = unused + ' unused · ' + list.length + ' total';
+    if (!list.length) {
+      host.innerHTML = '<div class="adm-empty"><i class="bi bi-key"></i>No codes yet — generate your first one above.</div>';
+      return;
+    }
+    var rows = list.map(function (c) {
+      return '<tr>' +
+        '<td><span class="code-chip">' + esc(c.code) + '</span></td>' +
+        '<td>' + (c.status === 'used' ? '<span class="badge badge-approved">Used</span>' : '<span class="badge badge-pending">Unused</span>') + '</td>' +
+        '<td>' + esc(c.usedBy || '—') + '</td>' +
+        '<td><small>' + dt(c.createdAt) + '</small></td>' +
+        '<td class="text-nowrap">' +
+          '<button class="btn btn-xs btn-soft me-1" data-copycode="' + esc(c.code) + '"><i class="bi bi-clipboard"></i> Copy</button>' +
+          (c.status === 'used' ? '' : '<button class="btn btn-xs btn-outline-danger" data-delcode="' + esc(c.code) + '"><i class="bi bi-trash3"></i></button>') +
+        '</td></tr>';
+    }).join('');
+    host.innerHTML = '<table class="adm-t"><thead><tr>' +
+      '<th>Code</th><th>Status</th><th>Used by</th><th>Created</th><th>Actions</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function deleteCode(code) {
+    if (!confirm('Delete code ' + code + '?')) return;
+    var raw = JSON.parse(localStorage.getItem('stratenet_codes') || '[]');
+    raw = raw.filter(function (c) { return c.code !== code; });
+    localStorage.setItem('stratenet_codes', JSON.stringify(raw));
+    SN.pay.log('Activation code deleted: ' + code, 'code');
+    renderAll();
+  }
+  function copyText(t) {
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { SN.toast('Copied ' + t); });
+    else SN.toast(t);
+  }
+
+  /* ---------------- settings ---------------- */
+  function fillSettings() {
+    var s = SN.pay.settings();
+    $('setDlPrice').value = s.downloadPrice;
+    $('setProPrice').value = s.proPrice;
+    $('setFreeDl').checked = !!s.freeDownloads;
+    $('setAi').checked = s.aiEnabled !== false;
+    $('setScan').checked = s.scanEnabled !== false;
+    $('setAnnouncement').value = s.announcement || '';
+  }
+  function saveSettings() {
+    var dl = parseInt($('setDlPrice').value, 10);
+    var pro = parseInt($('setProPrice').value, 10);
+    SN.pay.saveSettings({
+      downloadPrice: isNaN(dl) ? 5000 : dl,
+      proPrice: isNaN(pro) ? 15000 : pro,
+      freeDownloads: $('setFreeDl').checked,
+      aiEnabled: $('setAi').checked,
+      scanEnabled: $('setScan').checked,
+      announcement: $('setAnnouncement').value.trim()
+    });
+    SN.pay.log('Settings updated — Download ' + SN.pay.fmtUGX(isNaN(dl) ? 5000 : dl) + ' · PRO ' + SN.pay.fmtUGX(isNaN(pro) ? 15000 : pro) +
+      ' · Free downloads ' + ($('setFreeDl').checked ? 'ON' : 'OFF') + ' · AI ' + ($('setAi').checked ? 'ON' : 'OFF') + ' · Scanner ' + ($('setScan').checked ? 'ON' : 'OFF'), 'settings');
+    SN.toast('Settings saved ✓');
+    renderAll();
+  }
+  function exportData() {
+    SN.store.allDocs().then(function (docs) {
+      var payload = {
+        app: 'stratenet-docs-admin', exportedAt: new Date().toISOString(),
+        settings: SN.pay.settings(), users: SN.pay.users(), payments: SN.pay.payments(),
+        codes: SN.pay.codes(), activity: SN.pay.activity(), stats: SN.store.getStats(),
+        docs: docs
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'stratenet-admin-data-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      SN.pay.log('Admin exported data (JSON)', 'admin');
+      SN.toast('Data exported ✓');
+    });
+  }
+
+  /* ---------------- activity log ---------------- */
+  var ACT_ICONS = {
+    payment: ['bi-cash-coin', 'i-gold'], approve: ['bi-check2-circle', 'i-green'],
+    reject: ['bi-x-circle', 'i-red'], code: ['bi-key', 'i-purple'], user: ['bi-person-plus', 'i-blue'],
+    settings: ['bi-sliders', 'i-navy'], admin: ['bi-shield-lock', 'i-navy'],
+    unlock: ['bi-unlock', 'i-green'], ai: ['bi-stars', 'i-purple'], block: ['bi-slash-circle', 'i-red'],
+    info: ['bi-info-circle', 'i-navy']
+  };
+  function renderActivity(hostId) {
+    var host = $(hostId);
+    if (!host) return;
+    var list = SN.pay.activity();
+    if (!list.length) {
+      host.innerHTML = '<div class="adm-empty"><i class="bi bi-clock-history"></i>Nothing logged yet.</div>';
+      return;
+    }
+    host.innerHTML = list.slice(0, 120).map(function (a) {
+      var ic = ACT_ICONS[a.kind] || ACT_ICONS.info;
+      return '<div class="act-item"><span class="ic ' + ic[1] + '"><i class="bi ' + ic[0] + '"></i></span>' +
+        '<div class="flex-grow-1 minw0">' + esc(a.text) + '<br><small class="text-muted">' + dt(a.time) + '</small></div></div>';
+    }).join('');
+  }
+
+  /* ---------------- render all + wiring + boot ---------------- */
+  function renderAll() {
+    loadStats();
+    renderPayments();
+    renderUsers();
+    renderCodes();
+    fillSettings();
+    renderActivity('ovActivity');
+    renderActivity('actList');
+  }
+
+  function wire() {
+    $('admLoginBtn').addEventListener('click', attemptLogin);
+    $('admPass').addEventListener('keydown', function (e) { if (e.key === 'Enter') attemptLogin(); });
+    $('admPassEye').addEventListener('click', function () {
+      var inp = $('admPass');
+      var show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      this.innerHTML = '<i class="bi ' + (show ? 'bi-eye-slash' : 'bi-eye') + '"></i>';
+    });
+    $('admLogout').addEventListener('click', function (e) { e.preventDefault(); logout(); });
+    $('admRefresh').addEventListener('click', renderAll);
+    $('admNav').addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-sec]');
+      if (!a) return;
+      e.preventDefault();
+      showSection(a.getAttribute('data-sec'));
+    });
+    document.addEventListener('click', function (e) {
+      var ap = e.target.closest('[data-approve]');
+      if (ap) { approvePayment(ap.getAttribute('data-approve')); return; }
+      var rj = e.target.closest('[data-reject]');
+      if (rj) { rejectPayment(rj.getAttribute('data-reject')); return; }
+      var mp = e.target.closest('[data-makepro]');
+      if (mp) { makePro(mp.getAttribute('data-makepro')); return; }
+      var bl = e.target.closest('[data-block]');
+      if (bl) { toggleBlock(bl.getAttribute('data-block')); return; }
+      var cc = e.target.closest('[data-copycode]');
+      if (cc) { copyText(cc.getAttribute('data-copycode')); return; }
+      var dc = e.target.closest('[data-delcode]');
+      if (dc) { deleteCode(dc.getAttribute('data-delcode')); return; }
+    });
+    $('genCodeBtn').addEventListener('click', function () {
+      var code = SN.pay.generateCode();
+      copyText(code);
+      renderAll();
+    });
+    $('saveSettingsBtn').addEventListener('click', saveSettings);
+    $('exportDataBtn').addEventListener('click', exportData);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && loggedIn()) renderAll();
+    });
+  }
+
+  function boot() {
+    wire();
+    if (loggedIn()) enter();
+    else {
+      $('admLogin').classList.remove('d-none');
+      if (Date.now() < lockUntil()) { enableLogin(false); startLockCountdown(); }
+      else if (tries() > 0) {
+        loginMsg('<i class="bi bi-info-circle"></i> ' + (MAX_TRIES - tries()) + ' attempt' + (MAX_TRIES - tries() === 1 ? '' : 's') + ' remaining.');
+      }
+      setTimeout(function () { $('admPass').focus(); }, 300);
+    }
+  }
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+</body>
+</html>
+<!--END-ADMIN-->

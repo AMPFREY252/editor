@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Presentation Editor — Stratenet Docs</title>
+<meta name="description" content="PowerPoint-style slides with a full present mode — by Stratenetcomputing and Digital Media.">
+<meta name="theme-color" content="#0A1128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body class="editor-page" data-editor="presentation">
+
+<div class="editor-topbar">
+  <div class="container d-flex align-items-center gap-2 flex-nowrap">
+    <a class="btn btn-soft btn-lift flex-shrink-0" href="index.html" id="backBtn"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Back</span></a>
+    <div class="flex-grow-1 minw0">
+      <input type="text" id="titleInput" class="title-input" placeholder="Untitled presentation…" maxlength="80" value="Untitled Presentation">
+    </div>
+    <span class="autosave-badge d-none d-sm-inline-flex" id="saveBadge"><i class="bi bi-cloud-check"></i> Auto-saved</span>
+    <button class="btn btn-wa btn-lift flex-shrink-0" id="shareWaBtn"><i class="bi bi-whatsapp"></i><span class="d-none d-md-inline ms-1">Share via WhatsApp</span></button>
+    <button class="btn btn-soft btn-lift flex-shrink-0" id="presPdfBtn"><i class="bi bi-file-earmark-pdf"></i><span class="d-none d-md-inline ms-1">Export PDF</span></button>
+    <button class="btn btn-gradient btn-lift flex-shrink-0" id="presentBtn"><i class="bi bi-play-btn"></i><span class="d-none d-md-inline ms-1">Present</span></button>
+  </div>
+</div>
+
+<main class="editor-wrap">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0"><i class="bi bi-collection" style="color:var(--sn-blue)"></i> Slides</h6>
+          <button class="btn btn-sm btn-gradient" id="addSlideBtn"><i class="bi bi-plus-lg"></i> Add</button>
+        </div>
+        <div class="d-grid gap-2 pres-slide-list" id="slideList"></div>
+      </div>
+      <div class="col-lg-8">
+        <div class="slide-canvas print-area" id="slideCanvas"></div>
+        <div class="doc-canvas p-3 mt-3">
+          <div class="row g-2">
+            <div class="col-12"><input type="text" id="slTitle" class="form-control" placeholder="Slide title"></div>
+            <div class="col-12"><textarea id="slBody" class="form-control" rows="5" placeholder="Bullet lines — one per line"></textarea></div>
+            <div class="col-8"><input type="text" id="slImg" class="form-control form-control-sm" placeholder="Image URL (optional)"></div>
+            <div class="col-4"><button class="btn btn-sm btn-soft w-100" id="slImgUpload"><i class="bi bi-upload"></i> Upload</button></div>
+            <div class="col-12 d-flex gap-2">
+              <button class="btn btn-sm btn-soft" id="slDel"><i class="bi bi-trash3" style="color:#ef4444"></i> Delete slide</button>
+              <span class="small text-muted my-auto">Changes apply instantly to the slide.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="editor-statusbar">
+      <span><i class="bi bi-shield-check" style="color:var(--sn-green)"></i> Saved on this device</span>
+      <a href="#" data-wa="Hi Stratenet, I need help with the Presentation Editor on Stratenet Docs" class="text-decoration-none" style="color:var(--sn-green-dark)"><i class="bi bi-whatsapp"></i> Stuck? Message Stratenet on WhatsApp</a>
+    </div>
+  </div>
+</main>
+
+<div class="present-overlay" id="presentOverlay">
+  <div class="present-slide" id="presentSlide"></div>
+  <div class="position-fixed bottom-0 start-0 end-0 text-center pb-3">
+    <button class="btn btn-ghost-dark btn-sm me-2" id="presPrev"><i class="bi bi-chevron-left"></i> Prev</button>
+    <span class="text-white-50 small" id="presCounter"></span>
+    <button class="btn btn-ghost-dark btn-sm ms-2" id="presNext">Next <i class="bi bi-chevron-right"></i></button>
+    <button class="btn btn-wa btn-sm ms-3" id="presExit"><i class="bi bi-x-lg"></i> Exit</button>
+  </div>
+</div>
+<footer class="sn-footer" style="margin-top:40px">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <a class="sn-logo light" href="index.html">
+        <span class="logo-tile">S</span>
+        <span class="logo-text">Stratenet Docs<small>We Build, We Design, We Deliver</small></span>
+      </a>
+      <div>
+        <a class="f-contact-btn wa" data-wa="Hi Stratenet, I need help with the Presentation Editor" href="#"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a class="f-contact-btn" href="tel:0773252005"><i class="bi bi-telephone"></i> 0773252005</a>
+      </div>
+    </div>
+    <div class="f-bottom">© 2026 <strong>Stratenetcomputing and Digital Media</strong> | Tel: <strong>0773252005</strong> | WhatsApp: <strong>0773252005</strong></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/import.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/paywall.js"></script>
+<script>
+/* Presentation logic — registers with SN.editor */
+(function () {
+  'use strict';
+  function presRunner(doc, state, kit) {
+    var c = (doc && doc.content) || { slides: [{ title: 'Welcome', bullets: ['Add your first point', 'One line per bullet'], image: '' }] };
+    if (!c.slides || !c.slides.length) c.slides = [{ title: 'Welcome', bullets: [], image: '' }];
+    var cur = 0;
+    var list = document.getElementById('slideList');
+    var canvas = document.getElementById('slideCanvas');
+    var tEl = document.getElementById('slTitle'), bEl = document.getElementById('slBody'), iEl = document.getElementById('slImg');
+    function getter() { return JSON.parse(JSON.stringify(c)); }
+
+    function slideHtml(s) {
+      var h = '<h2>' + SN.esc(s.title || 'Untitled slide') + '</h2>';
+      if (s.bullets && s.bullets.length) h += '<ul>' + s.bullets.map(function (b) { return '<li>' + SN.esc(b) + '</li>'; }).join('') + '</ul>';
+      if (s.image) h += '<img src="' + SN.esc(s.image) + '" alt="">';
+      return h;
+    }
+    function renderThumbs() {
+      list.innerHTML = c.slides.map(function (s, i) {
+        return '<div class="slide-thumb ' + (i === cur ? 'active' : '') + '" data-slide="' + i + '">' +
+          '<div class="st-title">' + (i + 1) + '. ' + SN.esc(s.title || 'Untitled') + '</div>' +
+          '<div class="st-body">' + SN.esc((s.bullets || []).join(' · ')) + '</div></div>';
+      }).join('');
+    }
+    function renderCanvas() { canvas.innerHTML = slideHtml(c.slides[cur]) || '<p class="text-muted">Empty slide</p>'; }
+    function renderEditor() {
+      var s = c.slides[cur];
+      tEl.value = s.title || '';
+      bEl.value = (s.bullets || []).join('\n');
+      iEl.value = s.image || '';
+    }
+    function renderAll() { renderThumbs(); renderCanvas(); renderEditor(); }
+
+    list.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-slide]');
+      if (!t) return;
+      cur = +t.getAttribute('data-slide');
+      renderAll();
+    });
+    document.getElementById('addSlideBtn').addEventListener('click', function () {
+      c.slides.push({ title: 'New slide', bullets: ['Point one'], image: '' });
+      cur = c.slides.length - 1;
+      renderAll(); kit.scheduleSave(getter);
+    });
+    tEl.addEventListener('input', function () { c.slides[cur].title = tEl.value; renderCanvas(); renderThumbs(); kit.scheduleSave(getter); });
+    bEl.addEventListener('input', function () {
+      c.slides[cur].bullets = bEl.value.split('\n').filter(function (x) { return x.trim(); });
+      renderCanvas(); renderThumbs(); kit.scheduleSave(getter);
+    });
+    iEl.addEventListener('input', function () { c.slides[cur].image = iEl.value.trim(); renderCanvas(); renderThumbs(); kit.scheduleSave(getter); });
+    document.getElementById('slImgUpload').addEventListener('click', function () {
+      SN.import.pickFiles('image/*', false).then(function (files) {
+        if (!files.length) return;
+        var r = new FileReader();
+        r.onload = function () {
+          c.slides[cur].image = r.result;
+          iEl.value = '(uploaded image)';
+          renderCanvas(); kit.scheduleSave(getter);
+        };
+        r.readAsDataURL(files[0]);
+      });
+    });
+    document.getElementById('slDel').addEventListener('click', function () {
+      if (c.slides.length <= 1) { SN.toast('Keep at least one slide'); return; }
+      c.slides.splice(cur, 1);
+      cur = Math.max(0, cur - 1);
+      renderAll(); kit.scheduleSave(getter);
+    });
+
+    /* Present mode */
+    var overlay = document.getElementById('presentOverlay');
+    var pSlide = document.getElementById('presentSlide');
+    var counter = document.getElementById('presCounter');
+    function showPresent() {
+      overlay.classList.add('on');
+      pSlide.innerHTML = slideHtml(c.slides[cur]);
+      counter.textContent = (cur + 1) + ' / ' + c.slides.length;
+    }
+    function exitPresent() {
+      overlay.classList.remove('on');
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    }
+    document.getElementById('presentBtn').addEventListener('click', function () {
+      cur = 0; showPresent();
+      if (overlay.requestFullscreen) overlay.requestFullscreen().catch(function () {});
+    });
+    document.getElementById('presExit').addEventListener('click', exitPresent);
+    document.getElementById('presPrev').addEventListener('click', function () { if (cur > 0) { cur--; showPresent(); } });
+    document.getElementById('presNext').addEventListener('click', function () { if (cur < c.slides.length - 1) { cur++; showPresent(); } });
+    document.addEventListener('keydown', function (e) {
+      if (!overlay.classList.contains('on')) return;
+      if (e.key === 'ArrowRight' && cur < c.slides.length - 1) { cur++; showPresent(); }
+      if (e.key === 'ArrowLeft' && cur > 0) { cur--; showPresent(); }
+      if (e.key === 'Escape') exitPresent();
+    });
+
+    /* Export PDF — one slide per page */
+    document.getElementById('presPdfBtn').addEventListener('click', function () {
+      kit.saveNow(getter).then(function () {
+        var host = document.createElement('div');
+        host.style.cssText = 'position:fixed;left:-2000px;top:0;';
+        c.slides.forEach(function (s) {
+          var d = document.createElement('div');
+          d.style.cssText = 'width:800px;height:450px;background:#fff;padding:48px;overflow:hidden;page-break-after:always;';
+          d.innerHTML = slideHtml(s);
+          var h2 = d.querySelector('h2'); if (h2) h2.style.fontSize = '30px';
+          var img = d.querySelector('img'); if (img) img.style.maxHeight = '220px';
+          host.appendChild(d);
+        });
+        document.body.appendChild(host);
+        kit.exportPdf(host, (state.doc && state.doc.title || 'presentation'), {
+          jsPDF: { unit: 'mm', format: [297, 167.06], orientation: 'landscape' },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }
+        });
+        setTimeout(function () { host.remove(); }, 2500);
+      });
+    });
+
+    renderAll();
+    return getter;
+  }
+  /* Register immediately — editor.js boots later on DOMContentLoaded */
+  if (window.SN && SN.editor) SN.editor.registerExtras({ presentation: presRunner });
+})();
+</script>
+</body>
+</html>
+<!--END-PRES-->

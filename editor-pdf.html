@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PDF Editor — Stratenet Docs</title>
+<meta name="description" content="View, annotate and highlight PDFs — by Stratenetcomputing and Digital Media.">
+<meta name="theme-color" content="#0A1128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body class="editor-page" data-editor="pdf">
+
+<div class="editor-topbar">
+  <div class="container d-flex align-items-center gap-2 flex-nowrap">
+    <a class="btn btn-soft btn-lift flex-shrink-0" href="index.html" id="backBtn"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Back</span></a>
+    <div class="flex-grow-1 minw0">
+      <input type="text" id="titleInput" class="title-input" placeholder="Untitled PDF…" maxlength="80" value="Untitled PDF">
+    </div>
+    <span class="autosave-badge d-none d-sm-inline-flex" id="saveBadge"><i class="bi bi-cloud-check"></i> Auto-saved</span>
+    <button class="btn btn-wa btn-lift flex-shrink-0" id="shareWaBtn"><i class="bi bi-whatsapp"></i><span class="d-none d-md-inline ms-1">Share via WhatsApp</span></button>
+    <button class="btn btn-gradient btn-lift flex-shrink-0" id="pdfExportBtn"><i class="bi bi-download"></i><span class="d-none d-md-inline ms-1">Export PDF</span></button>
+  </div>
+</div>
+
+<main class="editor-wrap">
+  <div class="container">
+    <div class="d-flex gap-2 flex-wrap mb-3 align-items-center">
+      <button class="btn btn-sm btn-gradient" id="pdfOpenBtn"><i class="bi bi-folder2-open"></i> Open PDF</button>
+      <button class="btn btn-sm btn-soft" id="pdfCameraNote"> pen → click for note</button>
+      <span class="t-sep"></span>
+      <button class="btn btn-sm btn-soft active" id="toolNone"><i class="bi bi-cursor"></i> View</button>
+      <button class="btn btn-sm btn-soft" id="toolPen"><i class="bi bi-pencil"></i> Pen</button>
+      <button class="btn btn-sm btn-soft" id="toolHi"><i class="bi bi-highlighter"></i> Highlight</button>
+      <button class="btn btn-sm btn-soft" id="toolText"><i class="bi bi-fonts"></i> Note</button>
+      <input type="color" id="penColor" class="form-control form-control-color p-0 border-0" style="width:32px;height:32px" value="#EF4444" title="Pen colour">
+      <span class="small text-muted my-auto d-none d-md-inline">Annotations save automatically. Export flattens them into a new PDF.</span>
+    </div>
+    <div class="pdf-stage" id="pdfStage">
+      <div class="text-center text-white-50 py-5" id="pdfEmpty">
+        <i class="bi bi-file-earmark-pdf" style="font-size:3rem"></i>
+        <h5 class="text-white mt-2">No PDF open</h5>
+        <p>Open a PDF from your device to view and annotate it.</p>
+        <button class="btn btn-gradient" id="pdfOpenBtn2"><i class="bi bi-folder2-open"></i> Open PDF</button>
+        <button class="btn btn-wa" data-wa="Hi Stratenet, I need help with the PDF Editor"><i class="bi bi-whatsapp"></i> Stuck? Message Stratenet</button>
+      </div>
+    </div>
+    <div class="editor-statusbar">
+      <span id="pdfInfo"><i class="bi bi-shield-check" style="color:var(--sn-green)"></i> Saved on this device</span>
+      <a href="#" data-wa="Hi Stratenet, I need help with the PDF Editor on Stratenet Docs" class="text-decoration-none" style="color:var(--sn-green-dark)"><i class="bi bi-whatsapp"></i> Stuck? Message Stratenet on WhatsApp</a>
+    </div>
+  </div>
+</main>
+<footer class="sn-footer" style="margin-top:40px">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <a class="sn-logo light" href="index.html">
+        <span class="logo-tile">S</span>
+        <span class="logo-text">Stratenet Docs<small>We Build, We Design, We Deliver</small></span>
+      </a>
+      <div>
+        <a class="f-contact-btn wa" data-wa="Hi Stratenet, I need help with the PDF Editor" href="#"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a class="f-contact-btn" href="tel:0773252005"><i class="bi bi-telephone"></i> 0773252005</a>
+      </div>
+    </div>
+    <div class="f-bottom">© 2026 <strong>Stratenetcomputing and Digital Media</strong> | Tel: <strong>0773252005</strong> | WhatsApp: <strong>0773252005</strong></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/import.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/paywall.js"></script>
+<script>
+/* PDF editor logic — registers with SN.editor */
+(function () {
+  'use strict';
+  function pdfRunner(doc, state, kit) {
+    var c = (doc && doc.content) || { fileId: '', name: '', annotations: {} };
+    if (!c.annotations) c.annotations = {};
+    var stage = document.getElementById('pdfStage');
+    var empty = document.getElementById('pdfEmpty');
+    var pdfDoc = null;
+    var pagesData = {};   /* pageNum -> {w,h} */
+    var tool = 'none';
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    function renderPageMeta() {
+      var info = document.getElementById('pdfInfo');
+      info.innerHTML = '<i class="bi bi-file-earmark-pdf" style="color:var(--sn-blue)"></i> ' + (pdfDoc ? pdfDoc.numPages + ' page' + (pdfDoc.numPages > 1 ? 's' : '') : 'No file') + ' — ' + SN.esc(c.name || '');
+    }
+
+    function clearStage() {
+      stage.querySelectorAll('.pdf-page-wrap').forEach(function (p) { p.remove(); });
+    }
+
+    function renderAllPages() {
+      clearStage();
+      empty.classList.toggle('d-none', !!pdfDoc);
+      if (!pdfDoc) return;
+      var _loop = function (i) {
+        pdfDoc.getPage(i).then(function (page) {
+          var scale = 1.4;
+          var vp = page.getViewport({ scale: scale });
+          var wrap = document.createElement('div');
+          wrap.className = 'pdf-page-wrap';
+          wrap.setAttribute('data-page', i);
+          var canvas = document.createElement('canvas');
+          canvas.width = vp.width; canvas.height = vp.height;
+          canvas.style.maxWidth = '100%';
+          wrap.appendChild(canvas);
+          var ann = document.createElement('canvas');
+          ann.className = 'pdf-annotate';
+          ann.width = vp.width; ann.height = vp.height;
+          wrap.appendChild(ann);
+          stage.appendChild(wrap);
+          pagesData[i] = { w: vp.width, h: vp.height };
+          page.render({ canvasContext: canvas.getContext('2d'), viewport: vp });
+          redrawAnnotations(i);
+        });
+      };
+      for (var i = 1; i <= pdfDoc.numPages; i++) _loop(i);
+      renderPageMeta();
+    }
+
+    function loadFromBlob(blob, name) {
+      if (!window.pdfjsLib) { SN.toast('PDF engine still loading — check internet once.', 'danger'); return; }
+      c.name = name || c.name || 'document.pdf';
+      var r = new FileReader();
+      r.onload = function () {
+        var typed = new Uint8Array(r.result);
+        pdfjsLib.getDocument({ data: typed }).promise.then(function (pdf) {
+          pdfDoc = pdf;
+          renderAllPages();
+          SN.toast('PDF opened ✓');
+        }).catch(function () {
+          SN.toast('Could not open this PDF.', 'danger');
+        });
+      };
+      r.readAsArrayBuffer(blob);
+    }
+
+    /* Tool switching */
+    function setTool(t) {
+      tool = t;
+      var map = { none: 'toolNone', pen: 'toolPen', hi: 'toolHi', text: 'toolText' };
+      Object.keys(map).forEach(function (k) {
+        document.getElementById(map[k]).classList.toggle('active', k === t);
+      });
+    }
+    document.getElementById('toolNone').addEventListener('click', function () { setTool('none'); });
+    document.getElementById('toolPen').addEventListener('click', function () { setTool('pen'); });
+    document.getElementById('toolHi').addEventListener('click', function () { setTool('hi'); });
+    document.getElementById('toolText').addEventListener('click', function () { setTool('text'); });
+    setTool('none');
+
+    /* Drawing on annotation canvases */
+    stage.addEventListener('pointerdown', function (e) {
+      var ann = e.target.closest('.pdf-annotate');
+      if (!ann) return;
+      var wrap = ann.closest('.pdf-page-wrap');
+      var page = +wrap.getAttribute('data-page');
+      var rect = ann.getBoundingClientRect();
+      var scale = ann.width / rect.width;
+      var x = (e.clientX - rect.left) * scale, y = (e.clientY - rect.top) * scale;
+
+      if (tool === 'pen' || tool === 'hi') {
+        var live = tool === 'hi'
+          ? { type: 'rect', color: 'rgba(251,191,36,.45)', x: x, y: y, w: 0, h: 0 }
+          : { type: 'stroke', color: document.getElementById('penColor').value || '#EF4444', width: 2.5, pts: [[x, y]] };
+        ann.setPointerCapture(e.pointerId);
+        function mv(ev) {
+          var r2 = ann.getBoundingClientRect();
+          var cx = (ev.clientX - r2.left) * scale, cy = (ev.clientY - r2.top) * scale;
+          if (live.type === 'stroke') live.pts.push([cx, cy]);
+          else { live.w = cx - live.x; live.h = cy - live.y; }
+          redrawAnnotations(page);
+          var ctx = ann.getContext('2d');
+          ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          if (live.type === 'stroke') {
+            ctx.strokeStyle = live.color; ctx.lineWidth = live.width;
+            ctx.beginPath();
+            live.pts.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = live.color; ctx.globalAlpha = .4;
+            ctx.fillRect(live.x, live.y, live.w, live.h); ctx.globalAlpha = 1;
+          }
+        }
+        function up() {
+          ann.removeEventListener('pointermove', mv);
+          ann.removeEventListener('pointerup', up);
+          c.annotations[page] = c.annotations[page] || [];
+          c.annotations[page].push(live);
+          redrawAnnotations(page);
+          kit.scheduleSave(getter);
+        }
+        ann.addEventListener('pointermove', mv);
+        ann.addEventListener('pointerup', up);
+      }
+      if (tool === 'text') {
+        var note = prompt('Note text:');
+        if (note) {
+          c.annotations[page] = c.annotations[page] || [];
+          c.annotations[page].push({ type: 'text', x: x, y: y, lines: note.split('\n'), color: '#EF4444' });
+          redrawAnnotations(page);
+          kit.scheduleSave(getter);
+        }
+      }
+    });
+
+    /* Open PDF buttons */
+    function openPdf() {
+      SN.import.pickFiles('.pdf', false).then(function (files) {
+        if (!files.length) return;
+        loadFromBlob(files[0], files[0].name);
+        kit.scheduleSave(getter);
+      });
+    }
+    document.getElementById('pdfOpenBtn').addEventListener('click', openPdf);
+    document.getElementById('pdfOpenBtn2').addEventListener('click', openPdf);
+
+    /* Existing imported PDF */
+    if (doc && doc.content && doc.content.fileId) {
+      SN.store.getFile(doc.content.fileId).then(function (rec) {
+        if (rec && rec.blob) loadFromBlob(rec.blob, rec.meta && rec.meta.name);
+      });
+    }
+
+    /* Export flattened PDF */
+    document.getElementById('pdfExportBtn').addEventListener('click', function () {
+      if (!pdfDoc) { SN.toast('Open a PDF first'); return; }
+      kit.saveNow(getter).then(function () {
+        SN.toast('Building flattened PDF…');
+        var JsPDF = window.jspdf.jsPDF;
+        var out = new JsPDF({ unit: 'pt', format: 'a4' });
+        var first = true;
+        var chain = Promise.resolve();
+        function queue(i) {
+          chain = chain.then(function () {
+            return pdfDoc.getPage(i).then(function (page) {
+              var vp = page.getViewport({ scale: 1.5 });
+              var oc = document.createElement('canvas');
+              oc.width = vp.width; oc.height = vp.height;
+              var c2 = oc.getContext('2d');
+              return page.render({ canvasContext: c2, viewport: vp }).promise.then(function () {
+                var ann = stage.querySelector('.pdf-page-wrap[data-page="' + i + '"] .pdf-annotate');
+                if (ann) c2.drawImage(ann, 0, 0);
+                if (!first) out.addPage('a4', 'portrait');
+                first = false;
+                var pw = out.internal.pageSize.getWidth();
+                var ph = out.internal.pageSize.getHeight();
+                var ratio = Math.min(pw / oc.width, ph / oc.height);
+                out.addImage(oc.toDataURL('image/jpeg', 0.92), 'JPEG', (pw - oc.width * ratio) / 2, 0, oc.width * ratio, oc.height * ratio);
+              });
+            });
+          });
+        }
+        for (var i = 1; i <= pdfDoc.numPages; i++) queue(i);
+        return chain.then(function () {
+          SN.store.bumpStat('exports');
+          out.save(((state.doc && state.doc.title) || 'annotated') + '.pdf');
+          SN.toast('PDF exported ✓');
+        });
+      }).catch(function () { SN.toast('Export failed — try again.', 'danger'); });
+    });
+
+    function getter() { return JSON.parse(JSON.stringify(c)); }
+    renderPageMeta();
+    return getter;
+  }
+  /* Register immediately — editor.js boots later on DOMContentLoaded */
+  if (window.SN && SN.editor) SN.editor.registerExtras({ pdf: pdfRunner });
+})();
+</script>
+</body>
+</html>
+<!--END-PDF-->

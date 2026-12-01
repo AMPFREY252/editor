@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Spreadsheet Editor — Stratenet Docs</title>
+<meta name="description" content="Excel-style spreadsheet with formulas — by Stratenetcomputing and Digital Media.">
+<meta name="theme-color" content="#0A1128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body class="editor-page" data-editor="sheet">
+
+<div class="editor-topbar">
+  <div class="container d-flex align-items-center gap-2 flex-nowrap">
+    <a class="btn btn-soft btn-lift flex-shrink-0" href="index.html" id="backBtn"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Back</span></a>
+    <div class="flex-grow-1 minw0">
+      <input type="text" id="titleInput" class="title-input" placeholder="Untitled sheet…" maxlength="80" value="Untitled Sheet">
+    </div>
+    <span class="autosave-badge d-none d-sm-inline-flex" id="saveBadge"><i class="bi bi-cloud-check"></i> Auto-saved</span>
+    <button class="btn btn-wa btn-lift flex-shrink-0" id="shareWaBtn"><i class="bi bi-whatsapp"></i><span class="d-none d-md-inline ms-1">Share via WhatsApp</span></button>
+    <button class="btn btn-soft btn-lift flex-shrink-0" id="csvBtn" title="Export CSV"><i class="bi bi-filetype-csv"></i><span class="d-none d-md-inline ms-1">CSV</span></button>
+  </div>
+</div>
+
+<main class="editor-wrap">
+  <div class="container">
+    <div class="d-flex gap-2 flex-wrap mb-3">
+      <button class="btn btn-sm btn-soft" id="addRowBtn"><i class="bi bi-plus-square"></i> Add rows (10)</button>
+      <button class="btn btn-sm btn-soft" id="addColBtn"><i class="bi bi-plus-square"></i> Add column</button>
+      <span class="small text-muted my-auto d-none d-md-inline">Try <code>=SUM(A1:A5)</code>, <code>=AVG(B1:B9)</code>, <code>=A1*2+5</code></span>
+    </div>
+    <div class="formula-bar">
+      <span class="cell-ref" id="cellRef">A1</span>
+      <i class="bi bi-function" style="color:var(--sn-purple)"></i>
+      <input type="text" id="formulaInput" placeholder="Type a value or =FORMULA">
+    </div>
+    <div class="sheet-wrap">
+      <table class="sheet-grid" id="sheetGrid"></table>
+    </div>
+    <div class="editor-statusbar">
+      <span><i class="bi bi-shield-check" style="color:var(--sn-green)"></i> Saved on this device</span>
+      <span id="sheetInfo"></span>
+      <a href="#" data-wa="Hi Stratenet, I need help with the Spreadsheet Editor on Stratenet Docs" class="text-decoration-none" style="color:var(--sn-green-dark)"><i class="bi bi-whatsapp"></i> Stuck? Message Stratenet on WhatsApp</a>
+    </div>
+  </div>
+</main>
+<footer class="sn-footer" style="margin-top:40px">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <a class="sn-logo light" href="index.html">
+        <span class="logo-tile">S</span>
+        <span class="logo-text">Stratenet Docs<small>We Build, We Design, We Deliver</small></span>
+      </a>
+      <div>
+        <a class="f-contact-btn wa" data-wa="Hi Stratenet, I need help with the Spreadsheet Editor" href="#"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a class="f-contact-btn" href="tel:0773252005"><i class="bi bi-telephone"></i> 0773252005</a>
+      </div>
+    </div>
+    <div class="f-bottom">© 2026 <strong>Stratenetcomputing and Digital Media</strong> | Tel: <strong>0773252005</strong> | WhatsApp: <strong>0773252005</strong></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/import.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/paywall.js"></script>
+<script>
+/* Spreadsheet logic — registers with SN.editor */
+(function () {
+  'use strict';
+  function sheetRunner(doc, state, kit) {
+    var c = (doc && doc.content) || { cols: 8, rows: 40, cells: {} };
+    if (!c.cells) c.cells = {};
+    if (!c.cols) c.cols = 8;
+    if (!c.rows) c.rows = 40;
+    var grid = document.getElementById('sheetGrid');
+    var fInput = document.getElementById('formulaInput');
+    var cellRef = document.getElementById('cellRef');
+    var sel = 'A1';
+    var computing = false;
+
+    function colName(i) {
+      var s = '';
+      i++;
+      while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); }
+      return s;
+    }
+    function refOf(r, ci) { return colName(ci) + (r + 1); }
+
+    function build() {
+      var html = '<thead><tr><th style="min-width:44px"></th>';
+      for (var ci = 0; ci < c.cols; ci++) html += '<th>' + colName(ci) + '</th>';
+      html += '</tr></thead><tbody>';
+      for (var r = 0; r < c.rows; r++) {
+        html += '<tr><th>' + (r + 1) + '</th>';
+        for (var cc = 0; cc < c.cols; cc++) {
+          var ref = refOf(r, cc);
+          html += '<td data-ref="' + ref + '" tabindex="0"><input data-ref="' + ref + '" value=""></td>';
+        }
+        html += '</tr>';
+      }
+      html += '</tbody>';
+      grid.innerHTML = html;
+      paint();
+      var first = grid.querySelector('td[data-ref="' + sel + '"]');
+      if (first) selectCell(first);
+    }
+
+    /* Evaluate values (formulas + literals) */
+    function valueOf(ref, seen) {
+      seen = seen || {};
+      if (seen[ref]) return 0;
+      seen[ref] = true;
+      var cell = c.cells[ref];
+      if (!cell) return '';
+      if (cell.f) {
+        var expr = evaluateFormula(cell.f, seen);
+        cell._val = expr;
+        return expr;
+      }
+      return cell.v;
+    }
+    function cellNum(ref, seen) {
+      var v = valueOf(ref, seen);
+      var n = typeof v === 'number' ? v : parseFloat(v);
+      return isNaN(n) ? 0 : n;
+    }
+    function expandRange(range) {
+      var m = range.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i);
+      if (!m) return [range];
+      var c1 = colLetters(m[1]), c2 = colLetters(m[3]);
+      var r1 = +m[2], r2 = +m[4];
+      var out = [];
+      for (var ci = Math.min(c1, c2); ci <= Math.max(c1, c2); ci++)
+        for (var r = Math.min(r1, r2); r <= Math.max(r1, r2); r++)
+          out.push(colName(ci - 1) + r);
+      return out;
+    }
+    function colLetters(s) {
+      var n = 0;
+      for (var i = 0; i < s.length; i++) n = n * 26 + (s.charCodeAt(i) - 64);
+      return n;
+    }
+    function evaluateFormula(f, seen) {
+      var inner = f.replace(/^=/, '');
+      /* functions first */
+      inner = inner.replace(/(SUM|AVG|AVERAGE|MIN|MAX|COUNT)\(([^()]*)\)/gi, function (_, fn, range) {
+        var refs = expandRange(range.trim());
+        var nums = refs.map(function (r) { return cellNum(r.toUpperCase(), Object.assign({}, seen)); });
+        var name = fn.toUpperCase();
+        if (name === 'SUM') return nums.reduce(function (a, b) { return a + b; }, 0);
+        if (name === 'AVG' || name === 'AVERAGE') return nums.length ? nums.reduce(function (a, b) { return a + b; }, 0) / nums.length : 0;
+        if (name === 'MIN') return nums.length ? Math.min.apply(null, nums) : 0;
+        if (name === 'MAX') return nums.length ? Math.max.apply(null, nums) : 0;
+        if (name === 'COUNT') return nums.filter(function (n) { return n !== 0; }).length;
+        return 0;
+      });
+      /* single refs -> numbers */
+      inner = inner.replace(/\b([A-Z]{1,2})(\d{1,4})\b/g, function (_, L, R) {
+        return cellNum(L + R, Object.assign({}, seen));
+      });
+      if (!/^[-+*/(). 0-9eE]*$/.test(inner)) return '#ERR';
+      try {
+        var val = Function('"use strict";return (' + inner + ')')();
+        if (typeof val === 'number' && !isFinite(val)) return '#ERR';
+        return Math.round(val * 1e6) / 1e6;
+      } catch (e) { return '#ERR'; }
+    }
+
+    function paint() {
+      grid.querySelectorAll('td[data-ref]').forEach(function (td) {
+        var ref = td.getAttribute('data-ref');
+        var cell = c.cells[ref];
+        var input = td.querySelector('input');
+        if (!cell) { input.value = ''; td.title = ''; td.classList.remove('is-formula', 'is-bold'); return; }
+        if (cell.f) {
+          input.value = valueOf(ref, {});
+          td.classList.add('is-formula');
+          td.title = cell.f;
+        } else {
+          input.value = cell.v;
+          td.classList.remove('is-formula'); td.title = '';
+        }
+        td.classList.toggle('is-bold', !!cell.b);
+      });
+      var info = document.getElementById('sheetInfo');
+      if (info) info.innerHTML = '<i class="bi bi-grid-3x3"></i> ' + c.cols + ' × ' + c.rows + ' cells';
+    }
+
+    function selectCell(td) {
+      grid.querySelectorAll('td.sel').forEach(function (x) { x.classList.remove('sel'); });
+      td.classList.add('sel');
+      sel = td.getAttribute('data-ref');
+      cellRef.textContent = sel;
+      var cell = c.cells[sel];
+      fInput.value = cell ? (cell.f || cell.v) : '';
+      fInput.placeholder = sel;
+    }
+
+    grid.addEventListener('focusin', function (e) {
+      var td = e.target.closest('td[data-ref]');
+      if (td && !td.classList.contains('sel')) selectCell(td);
+    });
+    grid.addEventListener('input', function (e) {
+      var td = e.target.closest('td[data-ref]');
+      if (!td) return;
+      var ref = td.getAttribute('data-ref');
+      var raw = e.target.value;
+      if (raw.charAt(0) === '=') {
+        c.cells[ref] = { f: raw };
+      } else {
+        var num = Number(raw);
+        c.cells[ref] = (raw !== '' && !isNaN(num) && raw.trim() !== '') ? { v: num } : (raw === '' ? undefined : { v: raw });
+        if (c.cells[ref] === undefined) delete c.cells[ref];
+      }
+      paintButKeepFocus(ref, raw);
+      kit.scheduleSave(getter);
+    });
+    function paintButKeepFocus(ref, raw) {
+      /* repaint everything except the cell being typed in */
+      grid.querySelectorAll('td[data-ref]').forEach(function (td) {
+        var r2 = td.getAttribute('data-ref');
+        if (r2 === ref) return;
+        var cell = c.cells[r2];
+        var input = td.querySelector('input');
+        if (!cell) { input.value = ''; td.title = ''; td.classList.remove('is-formula'); return; }
+        if (cell.f) { input.value = valueOf(r2, {}); td.classList.add('is-formula'); td.title = cell.f; }
+        else { input.value = cell.v; td.classList.remove('is-formula'); td.title = ''; }
+      });
+    }
+
+    /* Formula bar */
+    fInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        var raw = fInput.value;
+        if (raw.charAt(0) === '=') c.cells[sel] = { f: raw };
+        else {
+          var num = Number(raw);
+          c.cells[sel] = (raw !== '' && !isNaN(num) && raw.trim() !== '') ? { v: num } : (raw === '' ? undefined : { v: raw });
+          if (c.cells[sel] === undefined) delete c.cells[sel];
+        }
+        paint();
+        kit.scheduleSave(getter);
+        var td = grid.querySelector('td[data-ref="' + sel + '"] input');
+        if (td) td.focus();
+      }
+    });
+
+    /* Toolbar: add rows/cols */
+    document.getElementById('addRowBtn').addEventListener('click', function () {
+      c.rows += 10; build(); kit.scheduleSave(getter);
+    });
+    document.getElementById('addColBtn').addEventListener('click', function () {
+      if (c.cols >= 26) { SN.toast('Max 26 columns for now'); return; }
+      c.cols += 1; build(); kit.scheduleSave(getter);
+    });
+
+    /* CSV export */
+    document.getElementById('csvBtn').addEventListener('click', function () {
+      kit.saveNow(getter).then(function () {
+        var lines = [];
+        for (var r = 0; r < c.rows; r++) {
+          var row = [];
+          var any = false;
+          for (var ci = 0; ci < c.cols; ci++) {
+            var v = valueOf(refOf(r, ci), {});
+            if (v !== '' && v !== undefined) any = true;
+            var s = String(v == null ? '' : v);
+            if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+            row.push(s);
+          }
+          if (any) lines.push(row.join(','));
+        }
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+        kit.download(URL.createObjectURL(blob), (state.doc && state.doc.title || 'sheet') + '.csv');
+      });
+    });
+
+    function getter() { return JSON.parse(JSON.stringify(c, function (k, v) { return k === '_val' ? undefined : v; })); }
+    build();
+    return getter;
+  }
+  /* Register immediately — editor.js boots later on DOMContentLoaded */
+  if (window.SN && SN.editor) SN.editor.registerExtras({ sheet: sheetRunner });
+})();
+</script>
+</body>
+</html>
+<!--END-SHEET-->

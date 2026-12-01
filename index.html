@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Stratenet Docs — Create Anything. Anywhere.</title>
+<meta name="description" content="Stratenet Docs — all editors in one place. Documents, CVs, spreadsheets, code, PDFs and more by Stratenetcomputing and Digital Media.">
+<meta name="theme-color" content="#0A1128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Bootstrap 5 + Icons + Animate.css + AOS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+<link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar sn-nav py-2">
+  <div class="container d-flex align-items-center gap-2 flex-nowrap">
+    <a class="sn-logo" href="index.html">
+      <span class="logo-tile">S</span>
+      <span class="logo-text">Stratenet Docs<small>We Build, We Design, We Deliver</small></span>
+    </a>
+    <div class="sn-search-wrap d-none d-lg-block ms-2">
+      <i class="bi bi-search"></i>
+      <input type="search" id="globalSearch" class="form-control sn-search" placeholder="Search editors & documents…">
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <a class="nav-link d-none d-md-inline-block" href="#editors">Editors</a>
+      <a class="nav-link d-none d-md-inline-block" href="#templates">Templates</a>
+      <a class="nav-link d-none d-md-inline-block" href="scan.html"><i class="bi bi-camera me-1"></i>Scan</a>
+      <button class="btn btn-wa btn-lift d-none d-sm-inline-flex align-items-center gap-2" data-wa="Hi Stratenet, I need help with Stratenet Docs">
+        <i class="bi bi-whatsapp"></i> WhatsApp Us
+      </button>
+      <button class="btn btn-icon btn-soft d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobSearch" aria-label="Search">
+        <i class="bi bi-search"></i>
+      </button>
+      <div class="dropdown">
+        <button class="avatar-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">S</button>
+        <ul class="dropdown-menu dropdown-menu-end sn-menu">
+          <li><h6 class="dropdown-header">Stratenetcomputing and Digital Media</h6></li>
+          <li><a class="dropdown-item" href="#profile"><i class="bi bi-person me-2"></i>Profile & Folders</a></li>
+          <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#trashModal"><i class="bi bi-trash3 me-2"></i>Trash</a></li>
+          <li><a class="dropdown-item" href="#" id="importBtn"><i class="bi bi-box-arrow-in-down me-2"></i>Import & organise…</a></li>
+          <li><a class="dropdown-item" href="#" id="navZipBtn"><i class="bi bi-file-earmark-zip me-2"></i>Download all (ZIP)</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" data-wa="Hi Stratenet, I need help with Stratenet Docs"><i class="bi bi-whatsapp me-2" style="color:#25D366"></i>WhatsApp Us</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="collapse container mt-2 d-lg-none" id="mobSearch">
+    <div class="sn-search-wrap w-100">
+      <i class="bi bi-search"></i>
+      <input type="search" id="globalSearchMob" class="form-control sn-search w-100" placeholder="Search editors & documents…">
+    </div>
+  </div>
+</nav>
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+  <span class="floating-chip chip-1"><i class="bi bi-stars" style="color:#fbbf24"></i> 12 Editors. One place.</span>
+  <span class="floating-chip chip-2"><i class="bi bi-whatsapp" style="color:#25D366"></i> We reply in minutes</span>
+  <span class="floating-chip chip-3"><i class="bi bi-cloud-check" style="color:#7dd3fc"></i> Works offline</span>
+
+  <div class="container text-center">
+    <span class="hero-badge"><span class="dot"></span> Stratenet Docs — Premium Workspace</span>
+    <h1 class="hero-title">Create Anything.<br><span class="grad">Anywhere.</span></h1>
+    <p class="hero-sub mx-auto">All editors in one place — by <strong>Stratenetcomputing and Digital Media</strong>. Documents, CVs, spreadsheets, code, designs and more. Everything saved on your device.</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+      <button class="btn btn-gradient btn-lg btn-lift" data-bs-toggle="modal" data-bs-target="#newDocModal">
+        <i class="bi bi-plus-lg"></i> New Document
+      </button>
+      <a class="btn btn-ghost-dark btn-lg btn-lift" href="#templates">
+        <i class="bi bi-grid-1x2"></i> Browse Templates
+      </a>
+      <a class="btn btn-wa btn-lg btn-lift" data-wa="Hi Stratenet, I need help with Stratenet Docs" href="#" rel="noopener">
+        <i class="bi bi-whatsapp"></i> Chat on WhatsApp
+      </a>
+    </div>
+
+    <!-- Stats row -->
+    <div class="row g-3 mt-4 justify-content-center" data-aos="fade-up" data-aos-delay="150">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card"><span class="stat-ico"><i class="bi bi-file-earmark-text" style="color:#7dd3fc"></i></span>
+          <div class="stat-num" id="statDocs">0+</div><div class="stat-label">Documents</div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card"><span class="stat-ico"><i class="bi bi-grid-1x2" style="color:#c4b5fd"></i></span>
+          <div class="stat-num" id="statTemplates">0+</div><div class="stat-label">Templates</div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card"><span class="stat-ico"><i class="bi bi-download" style="color:#fbbf24"></i></span>
+          <div class="stat-num" id="statExports">0+</div><div class="stat-label">Exports</div></div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card"><span class="stat-ico"><i class="bi bi-people" style="color:#6ee7b7"></i></span>
+          <div class="stat-num" id="statUsers">0+</div><div class="stat-label">Users</div></div>
+      </div>
+    </div>
+  </div>
+</header>
+<!-- ============ EDITORS ============ -->
+<section class="section" id="editors">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow"><i class="bi bi-collection"></i> All Editors On Earth</span>
+        <h2 class="section-title">Pick your editor. Start creating.</h2>
+        <p class="section-sub">Twelve professional editors — from documents to mindmaps — all in one workspace.</p>
+      </div>
+      <button class="btn btn-gradient btn-lift" data-bs-toggle="modal" data-bs-target="#newDocModal"><i class="bi bi-plus-lg"></i> New Document</button>
+    </div>
+
+    <!-- Category pills -->
+    <div class="pill-tabs mb-4" id="catTabs" role="tablist" aria-label="Editor categories">
+      <button class="btn active" data-filter="All"><i class="bi bi-stack"></i>All</button>
+      <button class="btn" data-filter="Documents"><i class="bi bi-file-earmark-text"></i>Documents</button>
+      <button class="btn" data-filter="Design"><i class="bi bi-palette"></i>Design</button>
+      <button class="btn" data-filter="Code"><i class="bi bi-code-slash"></i>Code</button>
+      <button class="btn" data-filter="Media"><i class="bi bi-camera"></i>Media</button>
+      <button class="btn" data-filter="Office"><i class="bi bi-briefcase"></i>Office</button>
+      <button class="btn" data-filter="PDF"><i class="bi bi-file-earmark-pdf"></i>PDF</button>
+    </div>
+
+    <div class="row g-3 g-md-4 anim-fade" id="editorsGrid"><!-- rendered by app.js --></div>
+  </div>
+</section>
+
+<!-- ============ FOLDERS + RECENT ============ -->
+<section class="section section-alt" id="recent">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow"><i class="bi bi-folder2-open"></i> Your Workspace</span>
+        <h2 class="section-title">Recent Documents</h2>
+        <p class="section-sub">Organised in folders, searchable and always auto-saved.</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-soft btn-lift" id="favPill"><i class="bi bi-star"></i> Favourites</button>
+        <div class="dropdown">
+          <button class="btn btn-soft btn-lift dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-arrow-down-up"></i> Sort</button>
+          <ul class="dropdown-menu sn-menu">
+            <li><a class="dropdown-item" data-sort="recent"><i class="bi bi-clock me-2"></i>Recently edited</a></li>
+            <li><a class="dropdown-item" data-sort="old"><i class="bi bi-hourglass me-2"></i>Oldest first</a></li>
+            <li><a class="dropdown-item" data-sort="name"><i class="bi bi-sort-alpha-down me-2"></i>Name A–Z</a></li>
+          </ul>
+        </div>
+        <button class="btn btn-soft btn-lift" id="exportZipBtn" title="Download every document as one ZIP, sorted by folder"><i class="bi bi-file-earmark-zip"></i> Download all</button>
+        <button class="btn btn-gold btn-lift" id="importBtn2" data-bs-toggle="modal" data-bs-target="#importModal"><i class="bi bi-box-arrow-in-down"></i> Import</button>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap mb-4 pb-1" id="folderRow" style="overflow-x:auto"><!-- rendered --></div>
+    <div class="row g-3 g-md-4" id="recentRow"><!-- rendered --></div>
+  </div>
+</section>
+<!-- ============ TEMPLATES ============ -->
+<section class="section" id="templates">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow"><i class="bi bi-magic"></i> Templates Gallery</span>
+        <h2 class="section-title">Start from a beautiful template</h2>
+        <p class="section-sub">CV, Assignment, Report, Thesis, Proposal, Invoice, Letter — ready in one click.</p>
+      </div>
+      <a class="btn btn-soft btn-lift" data-wa="Hi Stratenet, do you have more templates for Stratenet Docs?"><i class="bi bi-whatsapp" style="color:#25D366"></i> Request a template</a>
+    </div>
+    <div class="row g-3 g-md-4" id="templateRow"><!-- rendered by app.js --></div>
+  </div>
+</section>
+
+<!-- ============ SUPPORT ============ -->
+<section class="section" id="support">
+  <div class="container">
+    <div class="support-card" data-aos="fade-up">
+      <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <span class="wa-big"><i class="bi bi-headset"></i></span>
+            <div>
+              <h3 class="fw-bold mb-0" style="font-family:var(--sn-font-disp)">Stratenet Support</h3>
+              <small class="text-white-50">We reply in minutes — every day.</small>
+            </div>
+          </div>
+          <p class="mb-3 text-white-50">Stuck? Message Stratenet on WhatsApp. We help with documents, CVs, designs, code and everything in Stratenet Docs.</p>
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-wa btn-lift" data-wa="Hi Stratenet, I need help with Stratenet Docs" href="#"><i class="bi bi-whatsapp"></i> WhatsApp: 0773252005</a>
+            <a class="btn btn-ghost-dark btn-lift" href="tel:0773252005"><i class="bi bi-telephone"></i> Call 0773252005</a>
+          </div>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <div class="logo light d-inline-flex align-items-center gap-2 sn-logo light">
+            <span class="logo-tile">S</span>
+            <span class="logo-text">Stratenet Docs<small>We Build, We Design, We Deliver</small></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ MODALS ============ -->
+<!-- New document -->
+<div class="modal fade" id="newDocModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-plus-circle me-2" style="color:var(--sn-blue)"></i>New Document</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-2 g-md-3" id="newDocChoices"><!-- rendered --></div>
+        <hr class="my-3">
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-gold btn-lift" id="importBtnInModal"><i class="bi bi-box-arrow-in-down"></i> Import .docx / .pdf / .md / image…</button>
+          <button class="btn btn-wa btn-lift" data-wa="Hi Stratenet, I need help choosing the right editor on Stratenet Docs"><i class="bi bi-whatsapp"></i> Not sure? Ask us</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New folder -->
+<div class="modal fade" id="folderModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-folder-plus me-2" style="color:var(--sn-blue)"></i>New Folder</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="text" id="folderNameInput" class="form-control" placeholder="Folder name e.g. Church, Projects…" maxlength="30">
+      </div>
+      <div class="modal-footer py-2"><button class="btn btn-gradient w-100" id="folderSaveBtn">Create Folder</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Rename / details -->
+<div class="modal fade" id="renameModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-pencil-square me-2" style="color:var(--sn-blue)"></i>Document details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <label class="form-label fw-semibold small">Title</label>
+        <input type="text" id="renTitle" class="form-control mb-3" maxlength="80">
+        <label class="form-label fw-semibold small">Folder</label>
+        <select id="renFolder" class="form-select mb-3"></select>
+        <label class="form-label fw-semibold small">Tags <span class="text-muted">(comma separated)</span></label>
+        <input type="text" id="renTags" class="form-control" placeholder="school, draft, important">
+      </div>
+      <div class="modal-footer py-2"><button class="btn btn-gradient w-100" id="renSaveBtn">Save changes</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Trash -->
+<div class="modal fade" id="trashModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bi bi-trash3 me-2" style="color:#ef4444"></i>Trash</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body" id="trashList"></div>
+      <div class="modal-footer py-2"><button class="btn btn-outline-danger w-100" id="emptyTrashBtn">Empty trash</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Import & Organise -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-inboxes me-2" style="color:var(--sn-blue)"></i>Import & Organise</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="import-drop" id="importDrop" role="button" tabindex="0" aria-label="Drop files here or click to browse">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <h6>Drop files here — or click to browse</h6>
+          <p class="mb-0">.docx &nbsp;·&nbsp; .pdf &nbsp;·&nbsp; .md &nbsp;·&nbsp; .txt &nbsp;·&nbsp; .tex &nbsp;·&nbsp; .csv &nbsp;·&nbsp; images (JPG, PNG, GIF, WebP…)</p>
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="impOrganise" checked>
+            <label class="form-check-label small" for="impOrganise"><i class="bi bi-folder2"></i> Sort into folders automatically</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="impSkipDup" checked>
+            <label class="form-check-label small" for="impSkipDup"><i class="bi bi-copy"></i> Skip duplicates</label>
+          </div>
+        </div>
+        <div id="importSummary" class="mt-3"></div>
+      </div>
+      <div class="modal-footer py-2 justify-content-between flex-wrap gap-2">
+        <button class="btn btn-soft" id="impBrowseBtn"><i class="bi bi-folder2-open"></i> Choose files</button>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-gradient" id="impZipBtn" title="Download every document as one ZIP, sorted by folder"><i class="bi bi-file-earmark-zip"></i> Download all (ZIP)</button>
+          <button class="btn btn-soft" data-bs-dismiss="modal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Profile (offcanvas) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="profileCanvas" aria-labelledby="profileCanvasLabel" style="width:340px">
+  <div class="offcanvas-header"><h5 class="offcanvas-title fw-bold" id="profileCanvasLabel">Profile</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button></div>
+  <div class="offcanvas-body" id="profileBody"></div>
+</div>
+<!-- ============ FOOTER ============ -->
+<footer class="sn-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a class="sn-logo light mb-3" href="index.html">
+          <span class="logo-tile">S</span>
+          <span class="logo-text">Stratenet Docs<small>We Build, We Design, We Deliver</small></span>
+        </a>
+        <p class="mb-3" style="max-width:340px">All editors in one place — documents, CVs, spreadsheets, designs, code and more. Built with care by <strong style="color:#fff">Stratenetcomputing and Digital Media</strong>.</p>
+        <div>
+          <a class="f-contact-btn wa" data-wa="Hi Stratenet, I need help with Stratenet Docs" href="#"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+          <a class="f-contact-btn" href="tel:0773252005"><i class="bi bi-telephone"></i> Call 0773252005</a>
+          <a class="f-contact-btn" href="mailto:stratenetcomputing@gmail.com"><i class="bi bi-envelope"></i> Email</a>
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>PRODUCT</h6>
+        <a class="f-link" href="#editors">All Editors</a>
+        <a class="f-link" href="#templates">Templates</a>
+        <a class="f-link" href="#recent">My Documents</a>
+        <a class="f-link" href="#" data-bs-toggle="modal" data-bs-target="#newDocModal">New Document</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>EDITORS</h6>
+        <a class="f-link" href="editor-document.html">Document Editor</a>
+        <a class="f-link" href="editor-cv.html">CV Builder</a>
+        <a class="f-link" href="editor-sheet.html">Spreadsheets</a>
+        <a class="f-link" href="editor-code.html">Code Editor</a>
+        <a class="f-link" href="scan.html">Document Scanner</a>
+      </div>
+      <div class="col-lg-4">
+        <h6>SUPPORT</h6>
+        <p class="mb-2" style="font-size:.92rem">Questions? Our team replies in minutes on WhatsApp.</p>
+        <a class="f-contact-btn wa" data-wa="Hi Stratenet, I need help with Stratenet Docs" href="#"><i class="bi bi-whatsapp"></i> Chat now</a>
+        <a class="f-contact-btn" href="tel:0773252005"><i class="bi bi-headset"></i> 0773252005</a>
+      </div>
+    </div>
+    <div class="f-bottom">
+      © 2026 <strong>Stratenetcomputing and Digital Media</strong> | Tel: <strong>0773252005</strong> | WhatsApp: <strong>0773252005</strong>
+      <span class="d-block d-md-inline mt-1 mt-md-0">&nbsp;·&nbsp; <a href="admin.html" style="color:rgba(255,255,255,.55)">Admin</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ SCRIPTS ============ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/import.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+<script src="js/paywall.js"></script>
+<script>
+  /* Animated slide-up already handled; add smooth page fade-in */
+  document.body.classList.add('animate__animated','animate__fadeIn');
+</script>
+</body>
+</html>
+<!--END-INDEX-->

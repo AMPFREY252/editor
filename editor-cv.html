@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CV / Resume Builder — Stratenet Docs</title>
+<meta name="description" content="Fill a friendly form and get a polished CV — by Stratenetcomputing and Digital Media.">
+<meta name="theme-color" content="#0A1128">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232563EB'/%3E%3Cstop offset='1' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body class="editor-page" data-editor="cv">
+
+<div class="editor-topbar">
+  <div class="container d-flex align-items-center gap-2 flex-nowrap">
+    <a class="btn btn-soft btn-lift flex-shrink-0" href="index.html" id="backBtn"><i class="bi bi-arrow-left"></i><span class="d-none d-sm-inline ms-1">Back</span></a>
+    <div class="flex-grow-1 minw0">
+      <input type="text" id="titleInput" class="title-input" placeholder="Untitled CV…" maxlength="80" value="Untitled CV">
+    </div>
+    <span class="autosave-badge d-none d-sm-inline-flex" id="saveBadge"><i class="bi bi-cloud-check"></i> Auto-saved</span>
+    <button class="btn btn-wa btn-lift flex-shrink-0" id="shareWaBtn"><i class="bi bi-whatsapp"></i><span class="d-none d-md-inline ms-1">Share via WhatsApp</span></button>
+    <button class="btn btn-gradient btn-lift flex-shrink-0" id="cvPrintBtn"><i class="bi bi-printer"></i><span class="d-none d-md-inline ms-1">Download PDF</span></button>
+  </div>
+</div>
+
+<main class="editor-wrap">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="doc-canvas p-3" id="editPane">
+          <h6 class="fw-bold mb-3"><i class="bi bi-person-vcard" style="color:var(--sn-blue)"></i> Your details</h6>
+          <div class="row g-2 mb-2">
+            <div class="col-12 col-sm-6"><input id="cvName" class="form-control form-control-sm" placeholder="Full name"></div>
+            <div class="col-12 col-sm-6"><input id="cvRole" class="form-control form-control-sm" placeholder="Job title"></div>
+            <div class="col-4"><input id="cvPhone" class="form-control form-control-sm" placeholder="Phone"></div>
+            <div class="col-8"><input id="cvEmail" class="form-control form-control-sm" placeholder="Email"></div>
+            <div class="col-12"><input id="cvAddress" class="form-control form-control-sm" placeholder="Address / City"></div>
+          </div>
+          <label class="form-label small fw-semibold">Professional summary</label>
+          <textarea id="cvSummary" class="form-control form-control-sm mb-2" rows="3"></textarea>
+          <label class="form-label small fw-semibold">Experience</label>
+          <div id="cvExpList"></div>
+          <button class="btn btn-sm btn-soft mb-2" id="cvAddExp"><i class="bi bi-plus-lg"></i> Add experience</button>
+          <label class="form-label small fw-semibold">Education</label>
+          <div id="cvEduList"></div>
+          <button class="btn btn-sm btn-soft mb-2" id="cvAddEdu"><i class="bi bi-plus-lg"></i> Add education</button>
+          <label class="form-label small fw-semibold">Skills <span class="text-muted">(comma separated)</span></label>
+          <textarea id="cvSkills" class="form-control form-control-sm mb-2" rows="2"></textarea>
+          <label class="form-label small fw-semibold">Languages</label>
+          <input id="cvLangs" class="form-control form-control-sm mb-2">
+          <label class="form-label small fw-semibold">Theme</label>
+          <div class="d-flex gap-2 mb-1">
+            <button class="btn btn-sm btn-soft" data-theme="navy" style="background:#0A1128;color:#fff">Navy</button>
+            <button class="btn btn-sm btn-soft" data-theme="purple" style="background:#7C3AED;color:#fff">Purple</button>
+            <button class="btn btn-sm btn-soft" data-theme="gold" style="background:#F59E0B;color:#fff">Gold</button>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="text-center mb-2"><span class="autosave-badge"><i class="bi bi-eye"></i> Live A4 preview</span></div>
+        <div class="cv-preview print-area cv-theme-navy" id="cvPreview"></div>
+        <p class="text-center text-muted small mt-2 mb-0"><i class="bi bi-info-circle"></i> Tip: use <strong>Download PDF</strong> and choose "Save as PDF".</p>
+      </div>
+    </div>
+    <div class="editor-statusbar">
+      <span><i class="bi bi-shield-check" style="color:var(--sn-green)"></i> Saved on this device</span>
+      <a href="#" data-wa="Hi Stratenet, I need help with the CV Builder on Stratenet Docs" class="text-decoration-none" style="color:var(--sn-green-dark)"><i class="bi bi-whatsapp"></i> Stuck? Message Stratenet on WhatsApp</a>
+    </div>
+  </div>
+</main>
+<footer class="sn-footer" style="margin-top:40px">
+  <div class="container">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <a class="sn-logo light" href="index.html">
+        <span class="logo-tile">S</span>
+        <span class="logo-text">Stratenet Docs<small>We Build, We Design, We Deliver</small></span>
+      </a>
+      <div>
+        <a class="f-contact-btn wa" data-wa="Hi Stratenet, I need help with the CV Builder" href="#"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+        <a class="f-contact-btn" href="tel:0773252005"><i class="bi bi-telephone"></i> 0773252005</a>
+      </div>
+    </div>
+    <div class="f-bottom">© 2026 <strong>Stratenetcomputing and Digital Media</strong> | Tel: <strong>0773252005</strong> | WhatsApp: <strong>0773252005</strong></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="js/whatsapp.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/import.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/paywall.js"></script>
+<script>
+/* CV builder logic — registers with SN.editor */
+(function () {
+  'use strict';
+  function cvRunner(doc, state, kit) {
+    var c = (doc && doc.content) || {
+      theme: 'navy',
+      personal: { name: 'Your Full Name', role: 'Job Title', phone: '0773252005', email: 'you@email.com', address: 'Kampala, Uganda' },
+      summary: 'A short professional summary.', experience: [], education: [], skills: '', languages: ''
+    };
+    if (!c.personal) c.personal = {};
+    if (!c.experience) c.experience = [];
+    if (!c.education) c.education = [];
+    function getter() { return JSON.parse(JSON.stringify(c)); }
+
+    var F = { name: 'cvName', role: 'cvRole', phone: 'cvPhone', email: 'cvEmail', address: 'cvAddress', summary: 'cvSummary', skills: 'cvSkills', languages: 'cvLangs' };
+    function fillForm() {
+      Object.keys(F).forEach(function (k) {
+        var el = document.getElementById(F[k]);
+        if (!el) return;
+        el.value = (k === 'summary' || k === 'skills' || k === 'languages') ? (c[k] || '') : (c.personal[k] || '');
+      });
+    }
+    function bindForm() {
+      Object.keys(F).forEach(function (k) {
+        var el = document.getElementById(F[k]);
+        if (!el) return;
+        el.addEventListener('input', function () {
+          if (k === 'summary' || k === 'skills' || k === 'languages') c[k] = el.value;
+          else c.personal[k] = el.value;
+          render(); kit.scheduleSave(getter);
+        });
+      });
+    }
+
+    function renderList(hostId, arr, kind) {
+      var host = document.getElementById(hostId);
+      host.innerHTML = arr.map(function (it, i) {
+        if (kind === 'exp') {
+          return '<div class="fb-field py-2">' +
+            '<div class="d-flex justify-content-end"><button class="tbtn" data-xdel="' + i + '"><i class="bi bi-x" style="color:#ef4444"></i></button></div>' +
+            '<div class="row g-1">' +
+            '<div class="col-6"><input class="form-control form-control-sm" data-xrole="' + i + '" value="' + SN.esc(it.role) + '" placeholder="Role"></div>' +
+            '<div class="col-6"><input class="form-control form-control-sm" data-xcomp="' + i + '" value="' + SN.esc(it.company) + '" placeholder="Company"></div>' +
+            '<div class="col-6"><input class="form-control form-control-sm" data-xdates="' + i + '" value="' + SN.esc(it.dates) + '" placeholder="Dates"></div>' +
+            '<div class="col-12"><textarea class="form-control form-control-sm" rows="2" data-xdesc="' + i + '" placeholder="What did you achieve?">' + SN.esc(it.desc) + '</textarea></div>' +
+            '</div></div>';
+        }
+        return '<div class="fb-field py-2">' +
+          '<div class="d-flex justify-content-end"><button class="tbtn" data-edel="' + i + '"><i class="bi bi-x" style="color:#ef4444"></i></button></div>' +
+          '<div class="row g-1">' +
+          '<div class="col-7"><input class="form-control form-control-sm" data-eschool="' + i + '" value="' + SN.esc(it.school) + '" placeholder="School / University"></div>' +
+          '<div class="col-5"><input class="form-control form-control-sm" data-edates="' + i + '" value="' + SN.esc(it.dates) + '" placeholder="Dates"></div>' +
+          '<div class="col-12"><input class="form-control form-control-sm" data-edetail="' + i + '" value="' + SN.esc(it.detail) + '" placeholder="Qualification"></div>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function render() {
+      var skills = (c.skills || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      var langs = (c.languages || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      var pv = document.getElementById('cvPreview');
+      pv.className = 'cv-preview print-area cv-theme-' + (c.theme || 'navy');
+      pv.innerHTML =
+        '<div class="cv-side">' +
+          '<div style="font-family:var(--sn-font-disp);font-weight:800;font-size:1.1rem">' + SN.esc(c.personal.name || 'Your Name') + '</div>' +
+          '<div class="small opacity-75 mt-1">' + SN.esc(c.personal.address || '') + '</div>' +
+          '<h6><i class="bi bi-telephone me-1"></i>Contact</h6>' +
+          '<div class="small">' + SN.esc(c.personal.phone || '') + '<br>' + SN.esc(c.personal.email || '') + '</div>' +
+          '<h6><i class="bi bi-star me-1"></i>Skills</h6>' +
+          '<div>' + skills.map(function (s) { return '<span class="cv-skill">' + SN.esc(s) + '</span>'; }).join('') + '</div>' +
+          '<h6><i class="bi bi-globe me-1"></i>Languages</h6>' +
+          '<div class="small">' + langs.map(SN.esc).join('<br>') + '</div>' +
+        '</div>' +
+        '<div class="cv-main">' +
+          '<h2 class="mb-0">' + SN.esc(c.personal.name || 'Your Name') + '</h2>' +
+          '<div class="cv-role mb-2">' + SN.esc(c.personal.role || '') + '</div>' +
+          '<h6>Profile</h6><p class="small mb-0">' + SN.esc(c.summary || '') + '</p>' +
+          '<h6>Experience</h6>' +
+          (c.experience.length ? c.experience.map(function (e2) {
+            return '<div class="cv-item"><b>' + SN.esc(e2.role) + '</b> — ' + SN.esc(e2.company) + '<small>' + SN.esc(e2.dates) + '</small><div class="small">' + SN.esc(e2.desc) + '</div></div>';
+          }).join('') : '<small class="text-muted">Add your experience on the left →</small>') +
+          '<h6>Education</h6>' +
+          (c.education.length ? c.education.map(function (e3) {
+            return '<div class="cv-item"><b>' + SN.esc(e3.school) + '</b><small>' + SN.esc(e3.dates) + '</small><div class="small">' + SN.esc(e3.detail) + '</div></div>';
+          }).join('') : '<small class="text-muted">Add your education on the left →</small>') +
+        '</div>';
+    }
+
+    /* Experience / education editors */
+    var expHost = document.getElementById('cvExpList');
+    var eduHost = document.getElementById('cvEduList');
+    expHost.addEventListener('input', function (e) {
+      var t = e.target, i = +t.getAttribute('data-xrole') + +t.getAttribute('data-xcomp') + +t.getAttribute('data-xdates') + +t.getAttribute('data-xdesc');
+      if (t.getAttribute('data-xrole') !== null) c.experience[+t.getAttribute('data-xrole')].role = t.value;
+      if (t.getAttribute('data-xcomp') !== null) c.experience[+t.getAttribute('data-xcomp')].company = t.value;
+      if (t.getAttribute('data-xdates') !== null) c.experience[+t.getAttribute('data-xdates')].dates = t.value;
+      if (t.getAttribute('data-xdesc') !== null) c.experience[+t.getAttribute('data-xdesc')].desc = t.value;
+      render(); kit.scheduleSave(getter);
+    });
+    expHost.addEventListener('click', function (e) {
+      var d = e.target.closest('[data-xdel]');
+      if (d) { c.experience.splice(+d.getAttribute('data-xdel'), 1); renderList('cvExpList', c.experience, 'exp'); render(); kit.scheduleSave(getter); }
+    });
+    document.getElementById('cvAddExp').addEventListener('click', function () {
+      c.experience.push({ role: 'Job title', company: 'Company', dates: '2023 — Present', desc: '' });
+      renderList('cvExpList', c.experience, 'exp'); render(); kit.scheduleSave(getter);
+    });
+    eduHost.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t.getAttribute('data-eschool') !== null) c.education[+t.getAttribute('data-eschool')].school = t.value;
+      if (t.getAttribute('data-edates') !== null) c.education[+t.getAttribute('data-edates')].dates = t.value;
+      if (t.getAttribute('data-edetail') !== null) c.education[+t.getAttribute('data-edetail')].detail = t.value;
+      render(); kit.scheduleSave(getter);
+    });
+    eduHost.addEventListener('click', function (e) {
+      var d = e.target.closest('[data-edel]');
+      if (d) { c.education.splice(+d.getAttribute('data-edel'), 1); renderList('cvEduList', c.education, 'edu'); render(); kit.scheduleSave(getter); }
+    });
+    document.getElementById('cvAddEdu').addEventListener('click', function () {
+      c.education.push({ school: 'School / University', dates: '2019 — 2023', detail: '' });
+      renderList('cvEduList', c.education, 'edu'); render(); kit.scheduleSave(getter);
+    });
+
+    /* Themes */
+    document.querySelectorAll('[data-theme]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        c.theme = b.getAttribute('data-theme');
+        render(); kit.scheduleSave(getter);
+      });
+    });
+
+    /* Download PDF via print dialog (clean, vector text) */
+    document.getElementById('cvPrintBtn').addEventListener('click', function () {
+      kit.saveNow(getter).then(function () {
+        SN.store.bumpStat('exports');
+        SN.toast('Choose "Save as PDF" in the print dialog');
+        setTimeout(function () { window.print(); }, 400);
+      });
+    });
+
+    fillForm(); bindForm();
+    renderList('cvExpList', c.experience, 'exp');
+    renderList('cvEduList', c.education, 'edu');
+    render();
+    return getter;
+  }
+  /* Register immediately — editor.js boots later on DOMContentLoaded */
+  if (window.SN && SN.editor) SN.editor.registerExtras({ cv: cvRunner });
+})();
+</script>
+</body>
+</html>
+<!--END-CV-->
